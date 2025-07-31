@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { z } from "zod";
 import { analyzeNewsQuery, generateNewsResponse } from "./services/openai";
-import { analyzeNewsQueryGroq, generateNewsResponseGroq, generateCurrencyResponseGroq, generateGeneralResponseGroq, generateContextualResponseGroq } from "./services/groq";
+import { analyzeNewsQueryGroq, generateNewsResponseGroq, generateCurrencyResponseGroq, generateGeneralResponseGroq, generateContextualResponseGroq, generateWeatherResponseGroq } from "./services/groq";
 import { ChatSessionService } from "./services/chatSession";
 import { getExchangeRate, getCurrencyComparison, getPopularCurrencies, getAllWorldCurrencies, getMajorCurrencies, formatCurrency, getCurrencyName } from "./services/currency";
 import { searchNews, getRecommendedNews, getTrendingNews } from "./services/news";
@@ -97,6 +97,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
         
         responseMessage = await generateCurrencyResponseGroq(message, currencyData, language);
+      } else if (analysis.intent === 'weather_check') {
+        // Handle weather queries - explain limitations and suggest alternatives
+        const location = analysis.location || 'неизвестного места';
+        responseMessage = await generateWeatherResponseGroq(message, location, language);
       } else {
         // General chat response
         responseMessage = await generateGeneralResponseGroq(message, language);

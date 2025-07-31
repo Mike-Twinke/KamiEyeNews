@@ -10,11 +10,13 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes (July 31, 2025)
 
-- **CRITICAL FIX**: Resolved language consistency issue - AI now strictly responds in user's input language (Russian input → Russian output, English input → English output)
-- **Enhanced Currency System**: Improved AI logic to actively search and provide any requested currency rates (including UAH) instead of deflecting users to external sources  
-- **Smart Currency Detection**: Added intelligent recognition of currency mentions in text with automatic conversion and comparison
-- **Language Enforcement**: Added strict language rules in all AI response functions to prevent mixing languages in responses
+- **CRITICAL FIX**: Fully resolved language consistency issue - AI now strictly responds in user's input language across ALL query types
+- **Weather Support Added**: Implemented weather query recognition with honest limitations and helpful suggestions
+- **Enhanced Currency System**: Improved AI logic to actively search and provide any requested currency rates (including UAH) with perfect language matching
+- **Smart Query Detection**: Added intelligent recognition of weather, currency, and news queries with proper intent classification  
+- **Language Enforcement**: Added strict language rules in ALL AI response functions including weather responses
 - **Communication Style**: Enhanced adaptation to user's communication style including slang and informal speech patterns
+- **Robust Error Handling**: Fixed syntax errors and improved system stability across all modules
 
 ## System Architecture
 
@@ -48,16 +50,17 @@ Database schema includes:
 Integrates Groq API with llama-3.3-70b-versatile model for ultra-fast natural language processing and intelligent news query analysis. The AI service analyzes user queries to determine intent, extract keywords, and generate contextual responses with relevant news articles.
 
 AI capabilities:
-- **Query Analysis**: Determines user intent (news search, currency check, general chat, discussion) with high accuracy
+- **Query Analysis**: Determines user intent (news search, currency check, weather check, general chat, discussion) with high accuracy
 - **Keyword Extraction**: Identifies relevant search terms and categories using advanced LLM
 - **Response Generation**: Creates contextual responses based on found articles in real-time
+- **Weather Queries**: Recognizes weather requests and provides honest limitations with helpful alternatives
 - **Discussion Capabilities**: Conducts natural conversations with context retention and topic continuity
-- **Multilingual Support**: Handles both English and Russian languages seamlessly
+- **Multilingual Support**: Handles both English and Russian languages seamlessly with strict language consistency
 - **Slang Understanding**: Recognizes and responds to modern slang, jargon, and colloquialisms ("yo bro", "норм", "чё")
 - **Style Adaptation**: Dynamically matches user's communication style (formal/informal, youth/professional)
 - **Conversation Context**: Maintains discussion flow with appropriate follow-up questions and topic development
 - **Cultural Awareness**: Adapts responses to cultural context and communication patterns
-- **Currency Operations**: Converts currencies, compares rates, analyzes market data
+- **Currency Operations**: Converts currencies, compares rates, analyzes market data with language-appropriate responses
 - **High Performance**: Groq's infrastructure provides near-instant responses (sub-second)
 
 ### News Aggregation

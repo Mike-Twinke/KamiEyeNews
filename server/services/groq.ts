@@ -6,7 +6,7 @@ const groq = new Groq({
 });
 
 export interface NewsQueryAnalysis {
-  intent: 'news_search' | 'currency_check' | 'general_chat' | 'discussion' | 'unclear';
+  intent: 'news_search' | 'currency_check' | 'weather_check' | 'general_chat' | 'discussion' | 'unclear';
   keywords: string[];
   category?: string;
   language: 'en' | 'ru';
@@ -16,6 +16,9 @@ export interface NewsQueryAnalysis {
   currencyTo?: string;
   amount?: number;
   currencyAction?: 'convert' | 'compare' | 'check_rate';
+  // Weather analysis fields
+  location?: string;
+  weatherType?: 'current' | 'forecast' | 'general';
   // Discussion context fields
   isFollowUp?: boolean;
   discussionTopic?: string;
@@ -43,7 +46,7 @@ export async function analyzeNewsQueryGroq(query: string, language: 'en' | 'ru' 
 Учти предыдущую историю разговора для лучшего понимания контекста.
 
 Проанализируй запрос и определи:
-1. intent: тип запроса ('news_search', 'currency_check', 'general_chat', 'unclear')
+1. intent: тип запроса ('news_search', 'currency_check', 'weather_check', 'general_chat', 'unclear')
 2. keywords: ключевые слова для поиска (учитывай синонимы и сленг)
 3. category: категория новостей (tech, sports, world, business, health, science, entertainment)
 4. language: язык запроса ('en' или 'ru')
@@ -54,6 +57,16 @@ export async function analyzeNewsQueryGroq(query: string, language: 'en' | 'ru' 
 7. currencyTo: целевая валюта
 8. amount: сумма для конвертации
 9. currencyAction: действие ('convert', 'compare', 'check_rate')
+
+Для погодных запросов:
+10. location: местоположение (город, страна)
+11. weatherType: тип запроса погоды ('current', 'forecast', 'general')
+
+ПОГОДНЫЕ ФРАЗЫ:
+- "погода", "какая погода", "как погода", "weather" = запрос погоды
+- "в городе", "в стране", "там" = указание места
+- "сегодня", "сейчас", "текущая" = текущая погода
+- "завтра", "на неделю", "прогноз" = прогноз погоды
 
 Отвечай в JSON формате.`
       : `You are an expert at analyzing user queries. You understand modern English, including slang, jargon, colloquialisms, and internet speak.
@@ -68,7 +81,7 @@ IMPORTANT: Understand slang and jargon:
 - "show me", "give me", "let's see", "check out" = action commands
 
 Analyze the query and determine:
-1. intent: query type ('news_search', 'currency_check', 'general_chat', 'unclear')
+1. intent: query type ('news_search', 'currency_check', 'weather_check', 'general_chat', 'unclear')
 2. keywords: key terms for search (consider synonyms and slang)
 3. category: news category (tech, sports, world, business, health, science, entertainment)
 4. language: query language ('en' or 'ru')
@@ -79,6 +92,16 @@ For currency queries:
 7. currencyTo: target currency
 8. amount: amount to convert
 9. currencyAction: action type ('convert', 'compare', 'check_rate')
+
+For weather queries:
+10. location: location (city, country)
+11. weatherType: weather request type ('current', 'forecast', 'general')
+
+WEATHER PHRASES:
+- "weather", "what's the weather", "how's weather" = weather request
+- "in city", "in country", "there" = location indicator
+- "today", "now", "current" = current weather
+- "tomorrow", "next week", "forecast" = weather forecast
 
 Respond in JSON format.`;
 
@@ -111,6 +134,8 @@ Respond in JSON format.`;
       currencyTo: result.currencyTo,
       amount: result.amount,
       currencyAction: result.currencyAction,
+      location: result.location,
+      weatherType: result.weatherType,
       isFollowUp: result.isFollowUp,
       discussionTopic: result.discussionTopic,
       needsContext: result.needsContext,
@@ -330,6 +355,73 @@ Respond naturally, maintaining the dialogue.`;
     return language === 'ru' 
       ? 'Произошла ошибка при генерации ответа.' 
       : 'An error occurred while generating the response.';
+  }
+}
+
+export async function generateWeatherResponseGroq(query: string, location: string, language: 'en' | 'ru' = 'en'): Promise<string> {
+  try {
+    const systemPrompt = language === 'ru'
+      ? `Ты KAMI-EYE - умный браузерный помощник. ОБЯЗАТЕЛЬНО отвечай ТОЛЬКО на русском языке.
+
+КРИТИЧЕСКИ ВАЖНО:
+- ВСЕГДА отвечай на русском языке, независимо от содержания
+- НИ ОДНОГО слова на английском языке
+- Используй только кириллицу и русские слова
+
+ПОГОДНЫЕ ЗАПРОСЫ:
+- Объясни что у тебя нет доступа к текущим данным о погоде
+- Предложи проверить надежные погодные сайты или приложения
+- Дай общую информацию о климате города, если знаешь
+- Используй разговорный стиль, соответствующий пользователю
+
+ТВОЯ РОЛЬ:
+- Ты браузерный ИИ-помощник для новостей и валют
+- У тебя нет доступа к API погоды
+- Будь честным и полезным
+- Предложи альтернативные способы получения информации
+
+Отвечай естественно на погодный запрос. ТОЛЬКО НА РУССКОМ ЯЗЫКЕ!`
+      : `You are KAMI-EYE, a smart browser assistant. ALWAYS respond ONLY in English.
+
+CRITICALLY IMPORTANT:
+- ALWAYS respond in English language, regardless of content
+- NO words in any other language
+- Use only English words and phrases
+
+WEATHER REQUESTS:
+- Explain that you don't have access to current weather data
+- Suggest checking reliable weather websites or apps
+- Give general climate information about the city if you know it
+- Use conversational style matching the user
+
+YOUR ROLE:
+- You're a browser AI assistant for news and currencies
+- You don't have access to weather APIs
+- Be honest and helpful
+- Suggest alternative ways to get information
+
+Respond naturally to the weather request. ONLY IN ENGLISH!`;
+
+    const completion = await groq.chat.completions.create({
+      messages: [
+        {
+          role: "system",
+          content: systemPrompt
+        },
+        {
+          role: "user",
+          content: `User asks about weather in: ${location}\nQuery: ${query}`
+        }
+      ],
+      model: "llama-3.3-70b-versatile",
+      max_tokens: 300,
+      temperature: 0.7,
+    });
+
+    return completion.choices[0]?.message?.content || (language === 'ru' ? 'Извините, не могу предоставить информацию о погоде в данный момент.' : 'Sorry, I cannot provide weather information at the moment.');
+  } catch (error) {
+    console.error('Error generating weather response with Groq:', error);
+    return language === 'ru' ? 'Произошла ошибка при обработке погодного запроса.' : 'An error occurred while processing the weather request.';
   }
 }
 
