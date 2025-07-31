@@ -45,20 +45,47 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Generate AI response based on found articles
         responseMessage = await generateNewsResponseGroq(message, articles, language);
       } else if (analysis.intent === 'currency_check') {
-        // Handle currency queries
+        // Handle currency queries - always try to find the requested information
         let currencyData = null;
         
         if (analysis.currencyAction === 'convert' && analysis.currencyFrom && analysis.currencyTo) {
+          // Direct conversion request
           currencyData = await getExchangeRate(analysis.currencyFrom, analysis.currencyTo, analysis.amount || 1);
         } else if (analysis.currencyAction === 'compare' && analysis.currencyFrom) {
-          const targetCurrencies = analysis.currencyTo ? [analysis.currencyTo] : ['EUR', 'GBP', 'JPY', 'RUB'];
+          // Comparison request
+          const targetCurrencies = analysis.currencyTo ? [analysis.currencyTo] : ['EUR', 'GBP', 'JPY', 'RUB', 'UAH'];
           currencyData = await getCurrencyComparison(analysis.currencyFrom, targetCurrencies);
         } else {
-          // Check if user wants all world currencies
+          // Smart currency detection from keywords
           const messageText = message.toLowerCase();
-          if (messageText.includes('все валют') || messageText.includes('all currenc') || 
-              messageText.includes('мировые валют') || messageText.includes('world currenc') ||
-              messageText.includes('полный список') || messageText.includes('complete list')) {
+          
+          // Check for specific currencies mentioned
+          const currencyMentions = [];
+          if (messageText.includes('гривн') || messageText.includes('uah') || messageText.includes('hryvnia')) {
+            currencyMentions.push('UAH');
+          }
+          if (messageText.includes('рубл') || messageText.includes('rub') || messageText.includes('рубл')) {
+            currencyMentions.push('RUB');
+          }
+          if (messageText.includes('доллар') || messageText.includes('usd') || messageText.includes('dollar')) {
+            currencyMentions.push('USD');
+          }
+          if (messageText.includes('евро') || messageText.includes('eur') || messageText.includes('euro')) {
+            currencyMentions.push('EUR');
+          }
+          
+          if (currencyMentions.length >= 2) {
+            // Two currencies mentioned - do conversion
+            currencyData = await getExchangeRate(currencyMentions[0], currencyMentions[1], 1);
+            console.log('Currency conversion result:', currencyData);
+          } else if (currencyMentions.length === 1) {
+            // One currency mentioned - show comparison with major currencies
+            const targetCurrencies = ['USD', 'EUR', 'RUB', 'UAH'].filter(c => c !== currencyMentions[0]);
+            currencyData = await getCurrencyComparison(currencyMentions[0], targetCurrencies);
+            console.log('Currency comparison result:', currencyData);
+          } else if (messageText.includes('все валют') || messageText.includes('all currenc') || 
+                     messageText.includes('мировые валют') || messageText.includes('world currenc') ||
+                     messageText.includes('полный список') || messageText.includes('complete list')) {
             currencyData = await getAllWorldCurrencies(analysis.currencyFrom || 'USD');
           } else if (messageText.includes('основные валют') || messageText.includes('major currenc') ||
                      messageText.includes('главные валют') || messageText.includes('main currenc')) {
