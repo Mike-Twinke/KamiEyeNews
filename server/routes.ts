@@ -2,14 +2,16 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { z } from "zod";
 import { analyzeNewsQuery, generateNewsResponse } from "./services/openai";
-import { analyzeNewsQueryGroq, generateNewsResponseGroq, generateCurrencyResponseGroq, generateGeneralResponseGroq } from "./services/groq";
+import { analyzeNewsQueryGroq, generateNewsResponseGroq, generateCurrencyResponseGroq, generateGeneralResponseGroq, generateContextualResponseGroq } from "./services/groq";
+import { ChatSessionService } from "./services/chatSession";
 import { getExchangeRate, getCurrencyComparison, getPopularCurrencies, getAllWorldCurrencies, getMajorCurrencies, formatCurrency, getCurrencyName } from "./services/currency";
 import { searchNews, getRecommendedNews, getTrendingNews } from "./services/news";
 import { ChatResponse, NewsResponse } from "@shared/schema";
 
 const chatRequestSchema = z.object({
   message: z.string().min(1),
-  language: z.enum(['en', 'ru']).default('en')
+  language: z.enum(['en', 'ru']).default('en'),
+  sessionId: z.string().optional(),
 });
 
 const newsRequestSchema = z.object({
@@ -23,9 +25,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Chat endpoint - processes user messages and returns AI responses with relevant news
   app.post("/api/chat", async (req, res) => {
     try {
-      const { message, language } = chatRequestSchema.parse(req.body);
+      const { message, language, sessionId } = chatRequestSchema.parse(req.body);
       
-      // Use Groq API as primary AI service
+      // Use Groq API for analysis
       const analysis = await analyzeNewsQueryGroq(message, language);
       
       let articles: any[] = [];
@@ -69,7 +71,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         responseMessage = await generateCurrencyResponseGroq(message, currencyData, language);
       } else {
-        // Handle general chat or unclear queries
+        // General chat response
         responseMessage = await generateGeneralResponseGroq(message, language);
       }
       

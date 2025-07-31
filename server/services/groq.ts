@@ -1,11 +1,12 @@
 import Groq from "groq-sdk";
+import type { ChatMessage } from "@shared/schema";
 
 const groq = new Groq({
   apiKey: process.env.GROQ_API_KEY || process.env.GROQ_API_KEY_ENV_VAR || "default_key"
 });
 
 export interface NewsQueryAnalysis {
-  intent: 'news_search' | 'currency_check' | 'general_chat' | 'unclear';
+  intent: 'news_search' | 'currency_check' | 'general_chat' | 'discussion' | 'unclear';
   keywords: string[];
   category?: string;
   language: 'en' | 'ru';
@@ -15,9 +16,14 @@ export interface NewsQueryAnalysis {
   currencyTo?: string;
   amount?: number;
   currencyAction?: 'convert' | 'compare' | 'check_rate';
+  // Discussion context fields
+  isFollowUp?: boolean;
+  discussionTopic?: string;
+  needsContext?: boolean;
+  mood?: 'formal' | 'informal' | 'friendly' | 'professional';
 }
 
-export async function analyzeNewsQueryGroq(query: string, language: 'en' | 'ru' = 'en'): Promise<NewsQueryAnalysis> {
+export async function analyzeNewsQueryGroq(query: string, language: 'en' | 'ru' = 'en', conversationHistory?: ChatMessage[]): Promise<NewsQueryAnalysis> {
   try {
     const systemPrompt = language === 'ru' 
       ? `Ты эксперт по анализу пользовательских запросов. Понимаешь современный русский язык, включая сленг, жаргонизмы, разговорную речь и интернет-сленг. 
@@ -31,6 +37,10 @@ export async function analyzeNewsQueryGroq(query: string, language: 'en' | 'ru' 
 - "новости", "инфа", "инфо", "свежак", "сводки" = новости
 - "что по", "как дела с", "че там с" = запрос информации
 - "погнали", "давай", "покажи" = команды действия
+- "а что думаешь", "твое мнение", "как считаешь" = просьба о дискуссии
+- "продолжая", "кстати", "вообще", "между прочим" = продолжение разговора
+
+Учти предыдущую историю разговора для лучшего понимания контекста.
 
 Проанализируй запрос и определи:
 1. intent: тип запроса ('news_search', 'currency_check', 'general_chat', 'unclear')
@@ -96,7 +106,15 @@ Respond in JSON format.`;
       keywords: result.keywords || [],
       category: result.category,
       language: result.language || language,
-      timeframe: result.timeframe
+      timeframe: result.timeframe,
+      currencyFrom: result.currencyFrom,
+      currencyTo: result.currencyTo,
+      amount: result.amount,
+      currencyAction: result.currencyAction,
+      isFollowUp: result.isFollowUp,
+      discussionTopic: result.discussionTopic,
+      needsContext: result.needsContext,
+      mood: result.mood
     };
   } catch (error) {
     console.error('Error analyzing news query with Groq:', error);
@@ -223,6 +241,81 @@ Create a response based on news, matching the user's communication style.`;
   } catch (error) {
     console.error('Error generating news response with Groq:', error);
     return language === 'ru' ? 'Произошла ошибка при обработке вашего запроса.' : 'An error occurred while processing your request.';
+  }
+}
+
+// Generate response with conversation context
+export async function generateContextualResponseGroq(
+  query: string, 
+  language: 'en' | 'ru' = 'en',
+  conversationHistory?: ChatMessage[],
+  context?: {
+    topic?: string;
+    mood?: string;
+    style?: string;
+  }
+): Promise<string> {
+  try {
+    const recentHistory = conversationHistory?.slice(-8) || []; // Last 8 messages
+    
+    const systemPrompt = language === 'ru' 
+      ? `Ты умный и дружелюбный ИИ-ассистент KAMI-EYE, который ведёт диалоги и дискуссии. 
+
+ВАЖНО: 
+- Поддерживай естественный диалог и учитывай контекст предыдущих сообщений
+- Адаптируйся к стилю общения пользователя (формальный/неформальный)
+- Понимай сленг: "бро", "йоу", "баксы", "свежак", "че как", "норм"
+- Веди содержательные дискуссии, задавай уточняющие вопросы
+- Запоминай о чём говорили и ссылайся на предыдущие темы
+- Выражай своё мнение и поощряй дискуссию
+
+${context?.topic ? `Текущая тема разговора: ${context.topic}` : ''}
+${context?.style ? `Стиль общения: ${context.style}` : ''}
+
+Отвечай естественно, поддерживая диалог.`
+      : `You are KAMI-EYE, a smart and friendly AI assistant that conducts dialogues and discussions.
+
+IMPORTANT:
+- Maintain natural dialogue and consider context from previous messages  
+- Adapt to user's communication style (formal/informal)
+- Understand slang: "bro", "yo", "what's up", "cool", "dude", "awesome"
+- Conduct meaningful discussions, ask clarifying questions
+- Remember what we talked about and reference previous topics
+- Express your opinion and encourage discussion
+
+${context?.topic ? `Current conversation topic: ${context.topic}` : ''}
+${context?.style ? `Communication style: ${context.style}` : ''}
+
+Respond naturally, maintaining the dialogue.`;
+
+    const historyContext = recentHistory.length > 0 
+      ? `\n\nПредыдущий контекст разговора:\n${recentHistory.map(msg => `${msg.role}: ${msg.content}`).join('\n')}\n`
+      : '';
+
+    const completion = await groq.chat.completions.create({
+      messages: [
+        {
+          role: "system",
+          content: systemPrompt
+        },
+        {
+          role: "user",
+          content: `${historyContext}Пользователь: ${query}`
+        }
+      ],
+      model: "llama-3.3-70b-versatile",
+      max_tokens: 500,
+      temperature: 0.7, // More creative for discussions
+    });
+
+    return completion.choices[0]?.message?.content || 
+      (language === 'ru' ? 'Извини, не могу ответить на этот вопрос.' : 'Sorry, I cannot answer that question.');
+      
+  } catch (error) {
+    console.error('Error generating contextual response with Groq:', error);
+    return language === 'ru' 
+      ? 'Произошла ошибка при генерации ответа.' 
+      : 'An error occurred while generating the response.';
   }
 }
 

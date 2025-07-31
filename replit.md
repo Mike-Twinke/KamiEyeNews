@@ -2,7 +2,7 @@
 
 ## Overview
 
-KAMI-EYE is an AI-powered news assistant application that mimics a browser interface while providing intelligent news search and chat functionality. The application combines a modern chat interface with news aggregation, allowing users to interact with an AI assistant to discover and explore news articles. It features a browser-style UI with tabs, address bar, and navigation elements, creating a familiar browsing experience while delivering personalized news content.
+KAMI-EYE is an AI-powered news assistant application that mimics a browser interface while providing intelligent news search, chat functionality, and comprehensive discussion capabilities. The application combines a modern chat interface with news aggregation and world currency information, allowing users to interact with an AI assistant to discover news articles, check currency rates, and engage in natural conversations. It features a browser-style UI with tabs, address bar, and navigation elements, creating a familiar browsing experience while delivering personalized news content and adaptive AI responses that match user communication styles.
 
 ## User Preferences
 
@@ -40,12 +40,15 @@ Database schema includes:
 Integrates Groq API with llama-3.3-70b-versatile model for ultra-fast natural language processing and intelligent news query analysis. The AI service analyzes user queries to determine intent, extract keywords, and generate contextual responses with relevant news articles.
 
 AI capabilities:
-- **Query Analysis**: Determines user intent (news search, currency check, general chat) with high accuracy
+- **Query Analysis**: Determines user intent (news search, currency check, general chat, discussion) with high accuracy
 - **Keyword Extraction**: Identifies relevant search terms and categories using advanced LLM
 - **Response Generation**: Creates contextual responses based on found articles in real-time
+- **Discussion Capabilities**: Conducts natural conversations with context retention and topic continuity
 - **Multilingual Support**: Handles both English and Russian languages seamlessly
-- **Slang Understanding**: Recognizes and responds to modern slang, jargon, and colloquialisms
-- **Style Adaptation**: Matches user's communication style (formal/informal, youth/professional)
+- **Slang Understanding**: Recognizes and responds to modern slang, jargon, and colloquialisms ("yo bro", "норм", "чё")
+- **Style Adaptation**: Dynamically matches user's communication style (formal/informal, youth/professional)
+- **Conversation Context**: Maintains discussion flow with appropriate follow-up questions and topic development
+- **Cultural Awareness**: Adapts responses to cultural context and communication patterns
 - **Currency Operations**: Converts currencies, compares rates, analyzes market data
 - **High Performance**: Groq's infrastructure provides near-instant responses (sub-second)
 
@@ -70,6 +73,8 @@ Currency features:
 - **Multi-format Support**: Handles both formal currency codes and slang terms
 - **Auto-refresh**: Updates rates every 5-15 minutes depending on data scope for accuracy
 - **Comprehensive Database**: Includes currencies from all continents and regions
+- **Conversational Currency Queries**: Natural language processing for currency requests in chat interface
+- **Smart Currency Detection**: AI automatically detects currency names in multiple languages and formats
 
 ## External Dependencies
 

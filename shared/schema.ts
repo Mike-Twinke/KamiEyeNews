@@ -11,11 +11,23 @@ export const users = pgTable("users", {
 
 export const chatMessages = pgTable("chat_messages", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  sessionId: varchar("session_id").notNull(),
   userId: varchar("user_id"),
   content: text("content").notNull(),
   role: text("role").notNull(), // 'user' | 'assistant'
   timestamp: timestamp("timestamp").defaultNow(),
-  metadata: json("metadata"),
+  metadata: json("metadata"), // For storing context, topic, mood, etc.
+});
+
+export const chatSessions = pgTable("chat_sessions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id"),
+  title: text("title"), // Auto-generated title from conversation
+  topic: text("topic"), // Main discussion topic
+  language: text("language").default('en'),
+  startedAt: timestamp("started_at").defaultNow(),
+  lastActivity: timestamp("last_activity").defaultNow(),
+  metadata: json("metadata"), // For storing conversation context, mood, style
 });
 
 export const newsArticles = pgTable("news_articles", {
@@ -38,8 +50,16 @@ export const insertUserSchema = createInsertSchema(users).pick({
 });
 
 export const insertChatMessageSchema = createInsertSchema(chatMessages).pick({
+  sessionId: true,
   content: true,
   role: true,
+  metadata: true,
+});
+
+export const insertChatSessionSchema = createInsertSchema(chatSessions).pick({
+  title: true,
+  topic: true,
+  language: true,
   metadata: true,
 });
 
@@ -59,13 +79,22 @@ export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertChatMessage = z.infer<typeof insertChatMessageSchema>;
 export type ChatMessage = typeof chatMessages.$inferSelect;
+export type InsertChatSession = z.infer<typeof insertChatSessionSchema>;
+export type ChatSession = typeof chatSessions.$inferSelect;
 export type InsertNewsArticle = z.infer<typeof insertNewsArticleSchema>;
 export type NewsArticle = typeof newsArticles.$inferSelect;
 
 // API Response types
 export type ChatResponse = {
   message: string;
+  sessionId?: string;
   articles?: NewsArticle[];
+  context?: {
+    topic?: string;
+    mood?: string;
+    style?: string;
+    previousContext?: string;
+  };
 };
 
 export type NewsResponse = {
