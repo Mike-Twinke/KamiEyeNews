@@ -3,7 +3,7 @@ import { createServer, type Server } from "http";
 import { z } from "zod";
 import { analyzeNewsQuery, generateNewsResponse } from "./services/openai";
 import { analyzeNewsQueryGroq, generateNewsResponseGroq, generateCurrencyResponseGroq, generateGeneralResponseGroq } from "./services/groq";
-import { getExchangeRate, getCurrencyComparison, getPopularCurrencies, formatCurrency, getCurrencyName } from "./services/currency";
+import { getExchangeRate, getCurrencyComparison, getPopularCurrencies, getAllWorldCurrencies, getMajorCurrencies, formatCurrency, getCurrencyName } from "./services/currency";
 import { searchNews, getRecommendedNews, getTrendingNews } from "./services/news";
 import { ChatResponse, NewsResponse } from "@shared/schema";
 
@@ -52,8 +52,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const targetCurrencies = analysis.currencyTo ? [analysis.currencyTo] : ['EUR', 'GBP', 'JPY', 'RUB'];
           currencyData = await getCurrencyComparison(analysis.currencyFrom, targetCurrencies);
         } else {
-          // Default to popular currencies comparison
-          currencyData = await getPopularCurrencies();
+          // Check if user wants all world currencies
+          const messageText = message.toLowerCase();
+          if (messageText.includes('все валют') || messageText.includes('all currenc') || 
+              messageText.includes('мировые валют') || messageText.includes('world currenc') ||
+              messageText.includes('полный список') || messageText.includes('complete list')) {
+            currencyData = await getAllWorldCurrencies(analysis.currencyFrom || 'USD');
+          } else if (messageText.includes('основные валют') || messageText.includes('major currenc') ||
+                     messageText.includes('главные валют') || messageText.includes('main currenc')) {
+            currencyData = await getMajorCurrencies(analysis.currencyFrom || 'USD');
+          } else {
+            // Default to popular currencies comparison
+            currencyData = await getPopularCurrencies();
+          }
         }
         
         responseMessage = await generateCurrencyResponseGroq(message, currencyData, language);
@@ -208,6 +219,48 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error('Popular currencies endpoint error:', error);
       res.status(500).json({ 
         error: 'Failed to get popular currencies' 
+      });
+    }
+  });
+
+  // All world currencies endpoint
+  app.get("/api/currency/all/:base?", async (req, res) => {
+    try {
+      const { base = 'USD' } = req.params;
+      const allCurrencies = await getAllWorldCurrencies(base);
+      
+      if (!allCurrencies) {
+        return res.status(500).json({ 
+          error: 'Failed to get all world currencies' 
+        });
+      }
+      
+      res.json(allCurrencies);
+    } catch (error) {
+      console.error('All world currencies endpoint error:', error);
+      res.status(500).json({ 
+        error: 'Failed to get all world currencies' 
+      });
+    }
+  });
+
+  // Major currencies endpoint
+  app.get("/api/currency/major/:base?", async (req, res) => {
+    try {
+      const { base = 'USD' } = req.params;
+      const majorCurrencies = await getMajorCurrencies(base);
+      
+      if (!majorCurrencies) {
+        return res.status(500).json({ 
+          error: 'Failed to get major currencies' 
+        });
+      }
+      
+      res.json(majorCurrencies);
+    } catch (error) {
+      console.error('Major currencies endpoint error:', error);
+      res.status(500).json({ 
+        error: 'Failed to get major currencies' 
       });
     }
   });

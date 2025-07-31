@@ -70,6 +70,38 @@ export function usePopularCurrencies() {
   });
 }
 
+export function useAllWorldCurrencies(base: string = 'USD') {
+  return useQuery<CurrencyComparison>({
+    queryKey: ['currency', 'all', base],
+    queryFn: async () => {
+      const response = await fetch(`/api/currency/all/${base}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch all world currencies');
+      }
+      return response.json();
+    },
+    enabled: Boolean(base),
+    staleTime: 15 * 60 * 1000, // 15 minutes
+    refetchInterval: 15 * 60 * 1000, // Refresh every 15 minutes
+  });
+}
+
+export function useMajorCurrencies(base: string = 'USD') {
+  return useQuery<CurrencyComparison>({
+    queryKey: ['currency', 'major', base],
+    queryFn: async () => {
+      const response = await fetch(`/api/currency/major/${base}`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch major currencies');
+      }
+      return response.json();
+    },
+    enabled: Boolean(base),
+    staleTime: 10 * 60 * 1000, // 10 minutes
+    refetchInterval: 10 * 60 * 1000, // Refresh every 10 minutes
+  });
+}
+
 export function formatCurrency(amount: number, currency: string): string {
   try {
     return new Intl.NumberFormat('en-US', {

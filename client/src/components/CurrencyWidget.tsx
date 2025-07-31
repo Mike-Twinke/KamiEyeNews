@@ -1,13 +1,15 @@
 import { useState } from 'react';
 import { usePopularCurrencies, useExchangeRate, formatCurrency, getCurrencyName } from '../hooks/use-currency';
 import { useLanguage } from '../contexts/LanguageContext';
-import { TrendingUp, TrendingDown, Calculator, RefreshCw } from 'lucide-react';
+import { TrendingUp, TrendingDown, Calculator, RefreshCw, Globe } from 'lucide-react';
+import { AllCurrenciesModal } from './AllCurrenciesModal';
 
 export function CurrencyWidget() {
   const { language } = useLanguage();
   const [selectedBase, setSelectedBase] = useState('USD');
   const [selectedTarget, setSelectedTarget] = useState('EUR');
   const [amount, setAmount] = useState(1);
+  const [showAllCurrencies, setShowAllCurrencies] = useState(false);
 
   const { data: popularRates, isLoading: isLoadingPopular, refetch: refetchPopular } = usePopularCurrencies();
   const { data: exchangeRate, isLoading: isLoadingRate, refetch: refetchRate } = useExchangeRate(selectedBase, selectedTarget, amount);
@@ -24,7 +26,8 @@ export function CurrencyWidget() {
       amount: 'Amount',
       result: 'Result',
       asOf: 'As of',
-      refresh: 'Refresh'
+      refresh: 'Refresh',
+      allCurrencies: 'All World Currencies'
     },
     ru: {
       title: 'Обмен валют',
@@ -35,7 +38,8 @@ export function CurrencyWidget() {
       amount: 'Сумма',
       result: 'Результат',
       asOf: 'На',
-      refresh: 'Обновить'
+      refresh: 'Обновить',
+      allCurrencies: 'Все мировые валюты'
     }
   };
 
@@ -187,7 +191,23 @@ export function CurrencyWidget() {
             {t.asOf} {popularRates.timestamp}
           </div>
         )}
+
+        {/* All Currencies Button */}
+        <button
+          onClick={() => setShowAllCurrencies(true)}
+          className="w-full mt-3 px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-medium flex items-center justify-center gap-2 transition-colors"
+          data-testid="show-all-currencies"
+        >
+          <Globe className="w-4 h-4" />
+          {t.allCurrencies}
+        </button>
       </div>
+
+      {/* All Currencies Modal */}
+      <AllCurrenciesModal 
+        isOpen={showAllCurrencies}
+        onClose={() => setShowAllCurrencies(false)}
+      />
     </div>
   );
 }

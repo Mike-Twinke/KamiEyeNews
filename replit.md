@@ -59,14 +59,17 @@ News features:
 - **Recommendation Engine**: Trending and recommended news based on user preferences
 
 ### Currency Exchange System
-Integrates real-time currency exchange functionality with automatic rate updates and comprehensive conversion capabilities.
+Integrates comprehensive real-time currency exchange functionality with automatic rate updates and world-wide currency support.
 
 Currency features:
-- **Real-time Exchange Rates**: Uses Exchange Rate API for current market data
-- **Currency Conversion**: Supports conversion between 20+ major currencies
-- **Popular Rates Display**: Shows trending currency pairs and market movements
+- **Real-time Exchange Rates**: Uses Exchange Rate API for current market data with 170+ world currencies
+- **Multiple Currency Views**: Popular (8 currencies), Major (24 currencies), and All World (170+ currencies)
+- **Universal Base Currency**: Any currency can be used as base for rate calculations
+- **Currency Conversion**: Supports conversion between all available currencies with real-time rates
+- **Advanced Search**: Modal interface with search functionality for finding specific currencies
 - **Multi-format Support**: Handles both formal currency codes and slang terms
-- **Auto-refresh**: Updates rates every 5-10 minutes for accuracy
+- **Auto-refresh**: Updates rates every 5-15 minutes depending on data scope for accuracy
+- **Comprehensive Database**: Includes currencies from all continents and regions
 
 ## External Dependencies
 

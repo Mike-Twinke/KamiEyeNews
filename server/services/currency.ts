@@ -85,6 +85,42 @@ export async function getPopularCurrencies(): Promise<CurrencyComparison | null>
   return getCurrencyComparison('USD', popularCurrencies);
 }
 
+export async function getAllWorldCurrencies(baseCurrency: string = 'USD'): Promise<CurrencyComparison | null> {
+  try {
+    const response = await fetch(`${EXCHANGE_API_BASE}/${baseCurrency.toUpperCase()}`);
+    
+    if (!response.ok) {
+      throw new Error(`Currency API error: ${response.status}`);
+    }
+    
+    const data = await response.json();
+    
+    // Convert all rates to our format
+    const rates = Object.entries(data.rates).map(([currency, rate]) => ({
+      currency: currency.toUpperCase(),
+      rate: rate as number
+    })).sort((a, b) => a.currency.localeCompare(b.currency));
+    
+    return {
+      base: baseCurrency.toUpperCase(),
+      rates,
+      timestamp: data.date
+    };
+  } catch (error) {
+    console.error('Error fetching all world currencies:', error);
+    return null;
+  }
+}
+
+export async function getMajorCurrencies(baseCurrency: string = 'USD'): Promise<CurrencyComparison | null> {
+  const majorCurrencies = [
+    'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'CNY', 'RUB', 
+    'KRW', 'INR', 'BRL', 'MXN', 'NOK', 'SEK', 'DKK', 'PLN', 
+    'TRY', 'ZAR', 'SGD', 'HKD', 'NZD', 'ILS', 'AED', 'SAR'
+  ];
+  return getCurrencyComparison(baseCurrency, majorCurrencies);
+}
+
 // Currency name mapping for better UX
 export const CURRENCY_NAMES: Record<string, string> = {
   'USD': 'US Dollar',
@@ -108,7 +144,110 @@ export const CURRENCY_NAMES: Record<string, string> = {
   'ZAR': 'South African Rand',
   'SGD': 'Singapore Dollar',
   'HKD': 'Hong Kong Dollar',
-  'NZD': 'New Zealand Dollar'
+  'NZD': 'New Zealand Dollar',
+  'ILS': 'Israeli Shekel',
+  'AED': 'UAE Dirham',
+  'SAR': 'Saudi Riyal',
+  'THB': 'Thai Baht',
+  'MYR': 'Malaysian Ringgit',
+  'PHP': 'Philippine Peso',
+  'IDR': 'Indonesian Rupiah',
+  'VND': 'Vietnamese Dong',
+  'CZK': 'Czech Koruna',
+  'HUF': 'Hungarian Forint',
+  'RON': 'Romanian Leu',
+  'BGN': 'Bulgarian Lev',
+  'HRK': 'Croatian Kuna',
+  'ISK': 'Icelandic Krona',
+  'EGP': 'Egyptian Pound',
+  'MAD': 'Moroccan Dirham',
+  'NGN': 'Nigerian Naira',
+  'KES': 'Kenyan Shilling',
+  'GHS': 'Ghanaian Cedi',
+  'UGX': 'Ugandan Shilling',
+  'TZS': 'Tanzanian Shilling',
+  'ETB': 'Ethiopian Birr',
+  'BWP': 'Botswana Pula',
+  'ZMW': 'Zambian Kwacha',
+  'MWK': 'Malawian Kwacha',
+  'AOA': 'Angolan Kwanza',
+  'DZD': 'Algerian Dinar',
+  'TND': 'Tunisian Dinar',
+  'LYD': 'Libyan Dinar',
+  'SLL': 'Sierra Leonean Leone',
+  'LRD': 'Liberian Dollar',
+  'CLP': 'Chilean Peso',
+  'COP': 'Colombian Peso',
+  'PEN': 'Peruvian Sol',
+  'UYU': 'Uruguayan Peso',
+  'PYG': 'Paraguayan Guarani',
+  'BOB': 'Bolivian Boliviano',
+  'VES': 'Venezuelan Bolívar',
+  'GYD': 'Guyanese Dollar',
+  'SRD': 'Surinamese Dollar',
+  'TTD': 'Trinidad & Tobago Dollar',
+  'JMD': 'Jamaican Dollar',
+  'BBD': 'Barbadian Dollar',
+  'BSD': 'Bahamian Dollar',
+  'BZD': 'Belize Dollar',
+  'GTQ': 'Guatemalan Quetzal',
+  'HNL': 'Honduran Lempira',
+  'NIO': 'Nicaraguan Córdoba',
+  'CRC': 'Costa Rican Colón',
+  'PAB': 'Panamanian Balboa',
+  'DOP': 'Dominican Peso',
+  'HTG': 'Haitian Gourde',
+  'CUP': 'Cuban Peso',
+  'XCD': 'East Caribbean Dollar',
+  'AWG': 'Aruban Florin',
+  'ANG': 'Netherlands Antillean Guilder',
+  'FJD': 'Fijian Dollar',
+  'PGK': 'Papua New Guinean Kina',
+  'SBD': 'Solomon Islands Dollar',
+  'VUV': 'Vanuatu Vatu',
+  'WST': 'Samoan Tala',
+  'TOP': 'Tongan Paʻanga',
+  'NPR': 'Nepalese Rupee',
+  'BTN': 'Bhutanese Ngultrum',
+  'BDT': 'Bangladeshi Taka',
+  'LKR': 'Sri Lankan Rupee',
+  'MVR': 'Maldivian Rufiyaa',
+  'PKR': 'Pakistani Rupee',
+  'AFN': 'Afghan Afghani',
+  'UZS': 'Uzbekistani Som',
+  'KZT': 'Kazakhstani Tenge',
+  'KGS': 'Kyrgyzstani Som',
+  'TJS': 'Tajikistani Somoni',
+  'TMT': 'Turkmenistani Manat',
+  'AZN': 'Azerbaijani Manat',
+  'GEL': 'Georgian Lari',
+  'AMD': 'Armenian Dram',
+  'BYN': 'Belarusian Ruble',
+  'UAH': 'Ukrainian Hryvnia',
+  'MDL': 'Moldovan Leu',
+  'MKD': 'Macedonian Denar',
+  'RSD': 'Serbian Dinar',
+  'BAM': 'Bosnia-Herzegovina Convertible Mark',
+  'ALL': 'Albanian Lek',
+  'MNT': 'Mongolian Tugrik',
+  'LAK': 'Laotian Kip',
+  'KHR': 'Cambodian Riel',
+  'MMK': 'Myanmar Kyat',
+  'BND': 'Brunei Dollar',
+  'TWD': 'Taiwan New Dollar',
+  'HKD': 'Hong Kong Dollar',
+  'MOP': 'Macanese Pataca',
+  'KPW': 'North Korean Won',
+  'JOD': 'Jordanian Dinar',
+  'KWD': 'Kuwaiti Dinar',
+  'BHD': 'Bahraini Dinar',
+  'QAR': 'Qatari Riyal',
+  'OMR': 'Omani Rial',
+  'YER': 'Yemeni Rial',
+  'SYP': 'Syrian Pound',
+  'LBP': 'Lebanese Pound',
+  'IQD': 'Iraqi Dinar',
+  'IRR': 'Iranian Rial'
 };
 
 export function getCurrencyName(code: string): string {
