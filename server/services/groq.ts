@@ -154,7 +154,12 @@ Respond in JSON format.`;
 export async function generateCurrencyResponseGroq(query: string, currencyData: any, language: 'en' | 'ru' = 'en'): Promise<string> {
   try {
     const systemPrompt = language === 'ru'
-      ? `Ты KAMI-EYE - крутой финансовый помощник. Общайся естественно, понимая сленг и жаргон. 
+      ? `Ты KAMI-EYE - крутой финансовый помощник. ОБЯЗАТЕЛЬНО отвечай ТОЛЬКО на русском языке.
+
+КРИТИЧЕСКИ ВАЖНО:
+- ВСЕГДА отвечай на русском языке, независимо от содержания
+- НИ ОДНОГО слова на английском языке
+- Используй только кириллицу и русские слова
 
 СТИЛЬ ОБЩЕНИЯ:
 - Используй тот же стиль языка, что и пользователь 
@@ -168,8 +173,13 @@ export async function generateCurrencyResponseGroq(query: string, currencyData: 
 - "курс", "котировки" → официальная терминология
 - "дорожает/дешевеет" → изменения курса
 
-Создай ответ о валютах на основе данных. Будь точным с цифрами.`
-      : `You are KAMI-EYE, a cool financial assistant. Communicate naturally, understanding slang and jargon.
+Создай ответ о валютах на основе данных. Будь точным с цифрами. ТОЛЬКО НА РУССКОМ ЯЗЫКЕ!`
+      : `You are KAMI-EYE, a cool financial assistant. ALWAYS respond ONLY in English.
+
+CRITICALLY IMPORTANT:
+- ALWAYS respond in English language, regardless of content
+- NO words in any other language
+- Use only English words and phrases
 
 COMMUNICATION STYLE:
 - Match the user's language style and tone
@@ -183,7 +193,7 @@ SLANG FOR RESPONSES:
 - "rates", "exchange" → official terminology
 - "going up/down" → rate changes
 
-Create a response about currencies based on the data. Be precise with numbers.`;
+Create a response about currencies based on the data. Be precise with numbers. ONLY IN ENGLISH!`;
 
     const dataText = typeof currencyData === 'string' ? currencyData : JSON.stringify(currencyData);
 
