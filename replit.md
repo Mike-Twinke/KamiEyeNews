@@ -40,10 +40,13 @@ Database schema includes:
 Integrates Groq API with llama-3.3-70b-versatile model for ultra-fast natural language processing and intelligent news query analysis. The AI service analyzes user queries to determine intent, extract keywords, and generate contextual responses with relevant news articles.
 
 AI capabilities:
-- **Query Analysis**: Determines user intent (news search vs general chat) with high accuracy
+- **Query Analysis**: Determines user intent (news search, currency check, general chat) with high accuracy
 - **Keyword Extraction**: Identifies relevant search terms and categories using advanced LLM
 - **Response Generation**: Creates contextual responses based on found articles in real-time
 - **Multilingual Support**: Handles both English and Russian languages seamlessly
+- **Slang Understanding**: Recognizes and responds to modern slang, jargon, and colloquialisms
+- **Style Adaptation**: Matches user's communication style (formal/informal, youth/professional)
+- **Currency Operations**: Converts currencies, compares rates, analyzes market data
 - **High Performance**: Groq's infrastructure provides near-instant responses (sub-second)
 
 ### News Aggregation
@@ -54,6 +57,16 @@ News features:
 - **Search Capabilities**: Keyword-based search with category and language filtering
 - **Content Caching**: Database storage for improved performance and offline access
 - **Recommendation Engine**: Trending and recommended news based on user preferences
+
+### Currency Exchange System
+Integrates real-time currency exchange functionality with automatic rate updates and comprehensive conversion capabilities.
+
+Currency features:
+- **Real-time Exchange Rates**: Uses Exchange Rate API for current market data
+- **Currency Conversion**: Supports conversion between 20+ major currencies
+- **Popular Rates Display**: Shows trending currency pairs and market movements
+- **Multi-format Support**: Handles both formal currency codes and slang terms
+- **Auto-refresh**: Updates rates every 5-10 minutes for accuracy
 
 ## External Dependencies
 

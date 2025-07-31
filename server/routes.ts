@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { z } from "zod";
 import { analyzeNewsQuery, generateNewsResponse } from "./services/openai";
-import { analyzeNewsQueryGroq, generateNewsResponseGroq, generateCurrencyResponseGroq } from "./services/groq";
+import { analyzeNewsQueryGroq, generateNewsResponseGroq, generateCurrencyResponseGroq, generateGeneralResponseGroq } from "./services/groq";
 import { getExchangeRate, getCurrencyComparison, getPopularCurrencies, formatCurrency, getCurrencyName } from "./services/currency";
 import { searchNews, getRecommendedNews, getTrendingNews } from "./services/news";
 import { ChatResponse, NewsResponse } from "@shared/schema";
@@ -59,9 +59,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         responseMessage = await generateCurrencyResponseGroq(message, currencyData, language);
       } else {
         // Handle general chat or unclear queries
-        responseMessage = language === 'ru' 
-          ? 'Привет! Я KAMI-EYE, ваш умный помощник по новостям. Спросите меня о любых новостях!'
-          : 'Hello! I\'m KAMI-EYE, your smart news assistant. Ask me about any news!';
+        responseMessage = await generateGeneralResponseGroq(message, language);
       }
       
       const response: ChatResponse = {
