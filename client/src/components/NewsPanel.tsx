@@ -1,0 +1,122 @@
+import React, { useState } from 'react';
+import { Settings, RefreshCw, X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { useRecommendedNews, useRefreshNews } from '@/hooks/use-news';
+import { NewsCard } from './NewsCard';
+
+interface NewsPanelProps {
+  isVisible: boolean;
+  onClose?: () => void;
+}
+
+export function NewsPanel({ isVisible, onClose }: NewsPanelProps) {
+  const { language, t } = useLanguage();
+  const [activeCategory, setActiveCategory] = useState('all');
+  const { data: newsData, isLoading } = useRecommendedNews(language);
+  const refreshMutation = useRefreshNews();
+
+  const categories = [
+    { id: 'all', label: t('news.category_all') },
+    { id: 'technology', label: t('news.category_tech') },
+    { id: 'world', label: t('news.category_world') },
+    { id: 'sports', label: t('news.category_sports') },
+    { id: 'business', label: t('news.category_business') },
+  ];
+
+  const handleRefresh = () => {
+    refreshMutation.mutate();
+  };
+
+  if (!isVisible) return null;
+
+  return (
+    <div className="w-80 bg-gray-50 border-l border-gray-200 flex flex-col lg:flex hidden" data-testid="panel-news">
+      {/* Mobile Close Button */}
+      <div className="lg:hidden flex justify-end p-2">
+        <Button variant="ghost" size="sm" onClick={onClose} data-testid="button-close-news-panel">
+          <X className="w-4 h-4" />
+        </Button>
+      </div>
+
+      {/* Sidebar Header */}
+      <div className="p-4 border-b border-gray-200">
+        <div className="flex items-center justify-between">
+          <h2 className="font-semibold text-sm" data-testid="text-news-panel-title">
+            {t('news.recommended_title')}
+          </h2>
+          <Button variant="ghost" size="sm" className="p-0" data-testid="button-news-settings">
+            <Settings className="w-4 h-4 text-gray-500" />
+          </Button>
+        </div>
+        <div className="flex space-x-2 mt-3 overflow-x-auto">
+          {categories.map((category) => (
+            <Button
+              key={category.id}
+              variant={activeCategory === category.id ? "default" : "outline"}
+              size="sm"
+              className={`px-3 py-1 rounded-full text-xs whitespace-nowrap ${
+                activeCategory === category.id 
+                  ? 'bg-blue-600 text-white' 
+                  : 'bg-white border border-gray-200 hover:bg-gray-50'
+              }`}
+              onClick={() => setActiveCategory(category.id)}
+              data-testid={`button-category-${category.id}`}
+            >
+              {category.label}
+            </Button>
+          ))}
+        </div>
+      </div>
+
+      {/* News Feed */}
+      <ScrollArea className="flex-1 p-4" data-testid="scroll-news-feed">
+        {isLoading ? (
+          <div className="space-y-4">
+            {[...Array(5)].map((_, index) => (
+              <div key={index} className="bg-white rounded-lg p-4 border border-gray-200 animate-pulse">
+                <div className="w-full h-24 bg-gray-200 rounded mb-3"></div>
+                <div className="h-4 bg-gray-200 rounded mb-2"></div>
+                <div className="h-3 bg-gray-200 rounded w-3/4"></div>
+              </div>
+            ))}
+          </div>
+        ) : newsData?.articles.length ? (
+          <div className="space-y-4">
+            {newsData.articles.map((article) => (
+              <NewsCard key={article.id} article={article} variant="compact" />
+            ))}
+          </div>
+        ) : (
+          <div className="text-center py-8 text-gray-500" data-testid="text-no-news">
+            <p className="text-sm">No news articles available</p>
+            <Button 
+              variant="outline" 
+              size="sm" 
+              className="mt-2"
+              onClick={handleRefresh}
+              data-testid="button-retry-news"
+            >
+              Try again
+            </Button>
+          </div>
+        )}
+      </ScrollArea>
+
+      {/* Sidebar Footer */}
+      <div className="p-4 border-t border-gray-200">
+        <Button 
+          variant="outline" 
+          className="w-full"
+          onClick={handleRefresh}
+          disabled={refreshMutation.isPending}
+          data-testid="button-refresh-recommendations"
+        >
+          <RefreshCw className={`w-4 h-4 mr-2 ${refreshMutation.isPending ? 'animate-spin' : ''}`} />
+          {t('news.refresh_recommendations')}
+        </Button>
+      </div>
+    </div>
+  );
+}

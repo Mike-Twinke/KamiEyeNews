@@ -1,0 +1,80 @@
+# KAMI-EYE News Browser
+
+## Overview
+
+KAMI-EYE is an AI-powered news assistant application that mimics a browser interface while providing intelligent news search and chat functionality. The application combines a modern chat interface with news aggregation, allowing users to interact with an AI assistant to discover and explore news articles. It features a browser-style UI with tabs, address bar, and navigation elements, creating a familiar browsing experience while delivering personalized news content.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+The client uses a modern React architecture with TypeScript, built on Vite for fast development and optimized builds. The UI follows a component-based design using shadcn/ui components with Radix UI primitives for accessibility and consistency. The application uses Wouter for lightweight client-side routing and React Query (TanStack Query) for server state management and caching.
+
+Key design decisions:
+- **Browser UI Pattern**: Mimics Chrome/Firefox browser interface with tabs, address bar, and navigation controls to provide familiar user experience
+- **Component Library**: Uses shadcn/ui for consistent, accessible UI components with Tailwind CSS for styling
+- **State Management**: React Query handles server state, context providers manage application state (language preferences)
+- **Responsive Design**: Mobile-first approach with adaptive layouts for different screen sizes
+
+### Backend Architecture
+The server implements a REST API using Express.js with TypeScript, following a service-oriented architecture. It provides endpoints for chat interactions and news retrieval, with AI integration for intelligent query processing.
+
+Core architectural patterns:
+- **Express REST API**: Simple HTTP endpoints for chat and news operations
+- **Service Layer**: Separated business logic into dedicated services (OpenAI, News API)
+- **Middleware Pattern**: Request logging, error handling, and JSON parsing
+- **Development Integration**: Vite middleware for hot reloading in development
+
+### Database Design
+Uses Drizzle ORM with PostgreSQL for type-safe database operations. The schema supports user management, chat message history, and news article storage with multilingual support.
+
+Database schema includes:
+- **Users Table**: Authentication and user management
+- **Chat Messages Table**: Conversation history with role-based messages and metadata
+- **News Articles Table**: Cached news articles with multilingual content and categorization
+
+### AI Integration
+Integrates OpenAI GPT-4o for natural language processing and intelligent news query analysis. The AI service analyzes user queries to determine intent, extract keywords, and generate contextual responses with relevant news articles.
+
+AI capabilities:
+- **Query Analysis**: Determines user intent (news search vs general chat)
+- **Keyword Extraction**: Identifies relevant search terms and categories
+- **Response Generation**: Creates contextual responses based on found articles
+- **Multilingual Support**: Handles both English and Russian languages
+
+### News Aggregation
+Implements news fetching through external APIs with caching and categorization. The system supports keyword-based search, category filtering, and trending news discovery.
+
+News features:
+- **Multi-source Integration**: Designed to work with News API and other providers
+- **Search Capabilities**: Keyword-based search with category and language filtering
+- **Content Caching**: Database storage for improved performance and offline access
+- **Recommendation Engine**: Trending and recommended news based on user preferences
+
+## External Dependencies
+
+### Core Technologies
+- **PostgreSQL**: Primary database via Neon serverless for scalable data storage
+- **OpenAI API**: GPT-4o model for natural language processing and response generation
+- **News API**: External news aggregation service for real-time news content
+- **Vite**: Build tool and development server with hot module replacement
+
+### UI and Styling
+- **Radix UI**: Accessible UI primitive components for consistent interactions
+- **Tailwind CSS**: Utility-first CSS framework for responsive design
+- **Lucide React**: Icon library for consistent iconography
+- **shadcn/ui**: Pre-built component library with design system
+
+### Development and Runtime
+- **TypeScript**: Type safety across frontend and backend
+- **Drizzle ORM**: Type-safe database operations with PostgreSQL
+- **React Query**: Server state management and caching
+- **Express.js**: Backend API framework with middleware support
+
+### Additional Services
+- **Replit Integration**: Development environment integration for cloud-based development
+- **ESBuild**: Fast JavaScript bundling for production builds
+- **Wouter**: Lightweight client-side routing for single-page application navigation

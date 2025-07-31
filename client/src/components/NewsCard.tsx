@@ -1,0 +1,161 @@
+import React from 'react';
+import { ExternalLink, Clock } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { NewsArticle } from '@/types';
+import { useLanguage } from '@/contexts/LanguageContext';
+
+interface NewsCardProps {
+  article: NewsArticle;
+  variant?: 'default' | 'inline' | 'compact';
+  onClick?: () => void;
+}
+
+export function NewsCard({ article, variant = 'default', onClick }: NewsCardProps) {
+  const { language, t } = useLanguage();
+
+  const formatTimeAgo = (date: Date) => {
+    const now = new Date();
+    const diffInMinutes = Math.floor((now.getTime() - date.getTime()) / (1000 * 60));
+    
+    if (diffInMinutes < 60) {
+      return `${diffInMinutes}${t('time.minutes_ago')}`;
+    } else {
+      const diffInHours = Math.floor(diffInMinutes / 60);
+      return `${diffInHours}${t('time.hours_ago')}`;
+    }
+  };
+
+  const handleClick = () => {
+    if (onClick) {
+      onClick();
+    } else if (article.url) {
+      window.open(article.url, '_blank', 'noopener,noreferrer');
+    }
+  };
+
+  const getImageSrc = () => {
+    if (article.imageUrl) {
+      return article.imageUrl;
+    }
+    // Fallback to placeholder based on category
+    const category = article.category?.toLowerCase();
+    switch (category) {
+      case 'technology':
+      case 'tech':
+        return 'https://images.unsplash.com/photo-1677442136019-21780ecad995?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200';
+      case 'business':
+        return 'https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200';
+      case 'sports':
+        return 'https://images.unsplash.com/photo-1574629810360-7efbbe195018?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200';
+      case 'health':
+        return 'https://images.unsplash.com/photo-1582719508461-905c673771fd?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200';
+      case 'science':
+        return 'https://images.unsplash.com/photo-1446776653964-20c1d3a81b06?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200';
+      default:
+        return 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200';
+    }
+  };
+
+  if (variant === 'compact') {
+    return (
+      <article 
+        className="bg-white rounded-lg p-4 border border-gray-200 hover:shadow-sm transition-shadow cursor-pointer"
+        onClick={handleClick}
+        data-testid={`news-card-compact-${article.id}`}
+      >
+        <img 
+          src={getImageSrc()} 
+          alt={article.title}
+          className="w-full h-24 object-cover rounded mb-3"
+          onError={(e) => {
+            const target = e.target as HTMLImageElement;
+            target.src = 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200';
+          }}
+        />
+        <h3 className="font-medium text-sm mb-2 line-clamp-2" data-testid="text-article-title">
+          {article.title}
+        </h3>
+        <div className="flex items-center justify-between text-xs text-gray-500">
+          <span data-testid="text-article-source">{article.source}</span>
+          <span data-testid="text-article-time">{formatTimeAgo(new Date(article.publishedAt))}</span>
+        </div>
+      </article>
+    );
+  }
+
+  if (variant === 'inline') {
+    return (
+      <div 
+        className="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer"
+        onClick={handleClick}
+        data-testid={`news-card-inline-${article.id}`}
+      >
+        <img 
+          src={getImageSrc()} 
+          alt={article.title}
+          className="w-full h-32 object-cover rounded mb-3"
+          onError={(e) => {
+            const target = e.target as HTMLImageElement;
+            target.src = 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200';
+          }}
+        />
+        <h3 className="font-semibold text-sm mb-2" data-testid="text-article-title">
+          {article.title}
+        </h3>
+        {article.description && (
+          <p className="text-xs text-gray-600 mb-2 line-clamp-2" data-testid="text-article-description">
+            {article.description}
+          </p>
+        )}
+        <div className="flex items-center justify-between text-xs text-gray-500">
+          <span data-testid="text-article-source">{article.source}</span>
+          <span data-testid="text-article-time">{formatTimeAgo(new Date(article.publishedAt))}</span>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <article 
+      className="bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow"
+      data-testid={`news-card-${article.id}`}
+    >
+      <img 
+        src={getImageSrc()} 
+        alt={article.title}
+        className="w-full h-48 object-cover"
+        onError={(e) => {
+          const target = e.target as HTMLImageElement;
+          target.src = 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200';
+        }}
+      />
+      <div className="p-4">
+        <h3 className="font-bold text-lg mb-2" data-testid="text-article-title">
+          {article.title}
+        </h3>
+        {article.description && (
+          <p className="text-gray-600 text-sm mb-3 line-clamp-3" data-testid="text-article-description">
+            {article.description}
+          </p>
+        )}
+        <div className="flex items-center justify-between text-sm text-gray-500 mb-3">
+          <span data-testid="text-article-source">{article.source}</span>
+          <div className="flex items-center space-x-1">
+            <Clock className="w-3 h-3" />
+            <span data-testid="text-article-time">{formatTimeAgo(new Date(article.publishedAt))}</span>
+          </div>
+        </div>
+        <Button 
+          variant="outline" 
+          size="sm" 
+          className="w-full"
+          onClick={handleClick}
+          data-testid="button-read-article"
+        >
+          <ExternalLink className="w-3 h-3 mr-2" />
+          Read Article
+        </Button>
+      </div>
+    </article>
+  );
+}
