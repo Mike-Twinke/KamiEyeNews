@@ -8,6 +8,14 @@ KAMI-EYE is an AI-powered news assistant application that mimics a browser inter
 
 Preferred communication style: Simple, everyday language.
 
+## Recent Changes (July 31, 2025)
+
+- **CRITICAL FIX**: Resolved language consistency issue - AI now strictly responds in user's input language (Russian input → Russian output, English input → English output)
+- **Enhanced Currency System**: Improved AI logic to actively search and provide any requested currency rates (including UAH) instead of deflecting users to external sources  
+- **Smart Currency Detection**: Added intelligent recognition of currency mentions in text with automatic conversion and comparison
+- **Language Enforcement**: Added strict language rules in all AI response functions to prevent mixing languages in responses
+- **Communication Style**: Enhanced adaptation to user's communication style including slang and informal speech patterns
+
 ## System Architecture
 
 ### Frontend Architecture
