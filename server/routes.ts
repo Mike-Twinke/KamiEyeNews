@@ -2,7 +2,8 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { z } from "zod";
 import { analyzeNewsQuery, generateNewsResponse } from "./services/openai";
-import { analyzeNewsQueryGroq, generateNewsResponseGroq } from "./services/groq";
+import { analyzeNewsQueryGroq, generateNewsResponseGroq, generateCurrencyResponseGroq } from "./services/groq";
+import { getExchangeRate, getCurrencyComparison, getPopularCurrencies, formatCurrency, getCurrencyName } from "./services/currency";
 import { searchNews, getRecommendedNews, getTrendingNews } from "./services/news";
 import { ChatResponse, NewsResponse } from "@shared/schema";
 
@@ -41,6 +42,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         // Generate AI response based on found articles
         responseMessage = await generateNewsResponseGroq(message, articles, language);
+      } else if (analysis.intent === 'currency_check') {
+        // Handle currency queries
+        let currencyData = null;
+        
+        if (analysis.currencyAction === 'convert' && analysis.currencyFrom && analysis.currencyTo) {
+          currencyData = await getExchangeRate(analysis.currencyFrom, analysis.currencyTo, analysis.amount || 1);
+        } else if (analysis.currencyAction === 'compare' && analysis.currencyFrom) {
+          const targetCurrencies = analysis.currencyTo ? [analysis.currencyTo] : ['EUR', 'GBP', 'JPY', 'RUB'];
+          currencyData = await getCurrencyComparison(analysis.currencyFrom, targetCurrencies);
+        } else {
+          // Default to popular currencies comparison
+          currencyData = await getPopularCurrencies();
+        }
+        
+        responseMessage = await generateCurrencyResponseGroq(message, currencyData, language);
       } else {
         // Handle general chat or unclear queries
         responseMessage = language === 'ru' 
@@ -127,6 +143,73 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ 
         articles: [], 
         totalResults: 0 
+      });
+    }
+  });
+
+  // Currency exchange rate endpoint
+  app.get("/api/currency/rate/:from/:to", async (req, res) => {
+    try {
+      const { from, to } = req.params;
+      const amount = parseFloat(req.query.amount as string) || 1;
+      
+      const rate = await getExchangeRate(from, to, amount);
+      
+      if (!rate) {
+        return res.status(404).json({ 
+          error: 'Currency not found or exchange rate unavailable' 
+        });
+      }
+      
+      res.json(rate);
+    } catch (error) {
+      console.error('Currency rate endpoint error:', error);
+      res.status(500).json({ 
+        error: 'Failed to get exchange rate' 
+      });
+    }
+  });
+
+  // Currency comparison endpoint
+  app.get("/api/currency/compare/:base", async (req, res) => {
+    try {
+      const { base } = req.params;
+      const targets = req.query.targets as string;
+      const targetCurrencies = targets ? targets.split(',') : ['EUR', 'GBP', 'JPY', 'RUB'];
+      
+      const comparison = await getCurrencyComparison(base, targetCurrencies);
+      
+      if (!comparison) {
+        return res.status(404).json({ 
+          error: 'Currency comparison unavailable' 
+        });
+      }
+      
+      res.json(comparison);
+    } catch (error) {
+      console.error('Currency comparison endpoint error:', error);
+      res.status(500).json({ 
+        error: 'Failed to get currency comparison' 
+      });
+    }
+  });
+
+  // Popular currencies endpoint
+  app.get("/api/currency/popular", async (req, res) => {
+    try {
+      const popular = await getPopularCurrencies();
+      
+      if (!popular) {
+        return res.status(500).json({ 
+          error: 'Failed to get popular currencies' 
+        });
+      }
+      
+      res.json(popular);
+    } catch (error) {
+      console.error('Popular currencies endpoint error:', error);
+      res.status(500).json({ 
+        error: 'Failed to get popular currencies' 
       });
     }
   });

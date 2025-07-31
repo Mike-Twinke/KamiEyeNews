@@ -5,6 +5,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useRecommendedNews, useRefreshNews } from '@/hooks/use-news';
 import { NewsCard } from './NewsCard';
+import { CurrencyWidget } from './CurrencyWidget';
 
 interface NewsPanelProps {
   isVisible: boolean;
@@ -70,38 +71,44 @@ export function NewsPanel({ isVisible, onClose }: NewsPanelProps) {
         </div>
       </div>
 
-      {/* News Feed */}
+      {/* Content Area with News and Currency */}
       <ScrollArea className="flex-1 p-4" data-testid="scroll-news-feed">
-        {isLoading ? (
-          <div className="space-y-4">
-            {[...Array(5)].map((_, index) => (
-              <div key={index} className="bg-white rounded-lg p-4 border border-gray-200 animate-pulse">
-                <div className="w-full h-24 bg-gray-200 rounded mb-3"></div>
-                <div className="h-4 bg-gray-200 rounded mb-2"></div>
-                <div className="h-3 bg-gray-200 rounded w-3/4"></div>
-              </div>
-            ))}
-          </div>
-        ) : newsData?.articles.length ? (
-          <div className="space-y-4">
-            {newsData.articles.map((article) => (
-              <NewsCard key={article.id} article={article} variant="compact" />
-            ))}
-          </div>
-        ) : (
-          <div className="text-center py-8 text-gray-500" data-testid="text-no-news">
-            <p className="text-sm">No news articles available</p>
-            <Button 
-              variant="outline" 
-              size="sm" 
-              className="mt-2"
-              onClick={handleRefresh}
-              data-testid="button-retry-news"
-            >
-              Try again
-            </Button>
-          </div>
-        )}
+        <div className="space-y-6">
+          {/* Currency Widget */}
+          <CurrencyWidget />
+          
+          {/* News Feed */}
+          {isLoading ? (
+            <div className="space-y-4">
+              {[...Array(5)].map((_, index) => (
+                <div key={index} className="bg-white rounded-lg p-4 border border-gray-200 animate-pulse">
+                  <div className="w-full h-24 bg-gray-200 rounded mb-3"></div>
+                  <div className="h-4 bg-gray-200 rounded mb-2"></div>
+                  <div className="h-3 bg-gray-200 rounded w-3/4"></div>
+                </div>
+              ))}
+            </div>
+          ) : newsData?.articles.length ? (
+            <div className="space-y-4">
+              {newsData.articles.map((article) => (
+                <NewsCard key={article.id} article={article} variant="compact" />
+              ))}
+            </div>
+          ) : (
+            <div className="text-center py-8 text-gray-500" data-testid="text-no-news">
+              <p className="text-sm">No news articles available</p>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                className="mt-2"
+                onClick={handleRefresh}
+                data-testid="button-retry-news"
+              >
+                Try again
+              </Button>
+            </div>
+          )}
+        </div>
       </ScrollArea>
 
       {/* Sidebar Footer */}

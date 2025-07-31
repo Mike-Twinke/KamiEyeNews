@@ -5,30 +5,47 @@ const groq = new Groq({
 });
 
 export interface NewsQueryAnalysis {
-  intent: 'news_search' | 'general_chat' | 'unclear';
+  intent: 'news_search' | 'currency_check' | 'general_chat' | 'unclear';
   keywords: string[];
   category?: string;
   language: 'en' | 'ru';
   timeframe?: 'recent' | 'today' | 'week' | 'month';
+  // Currency analysis fields
+  currencyFrom?: string;
+  currencyTo?: string;
+  amount?: number;
+  currencyAction?: 'convert' | 'compare' | 'check_rate';
 }
 
 export async function analyzeNewsQueryGroq(query: string, language: 'en' | 'ru' = 'en'): Promise<NewsQueryAnalysis> {
   try {
     const systemPrompt = language === 'ru' 
-      ? `Ты эксперт по анализу новостных запросов. Проанализируй пользовательский запрос и определи:
-1. intent: является ли это поиском новостей ('news_search'), общим чатом ('general_chat') или неясно ('unclear')
+      ? `Ты эксперт по анализу пользовательских запросов. Проанализируй запрос и определи:
+1. intent: тип запроса ('news_search' - поиск новостей, 'currency_check' - валюты, 'general_chat' - общий чат, 'unclear' - неясно)
 2. keywords: ключевые слова для поиска новостей (массив строк)
 3. category: категория новостей если определена (tech, sports, world, business, health, science, entertainment)
 4. language: язык запроса ('en' или 'ru')
 5. timeframe: временные рамки если указаны ('recent', 'today', 'week', 'month')
 
+Для валютных запросов дополнительно:
+6. currencyFrom: базовая валюта (например, 'USD', 'EUR', 'RUB')
+7. currencyTo: целевая валюта или массив валют для сравнения
+8. amount: сумма для конвертации (если указана)
+9. currencyAction: действие ('convert' - конвертация, 'compare' - сравнение, 'check_rate' - курс)
+
 Отвечай в JSON формате.`
-      : `You are an expert at analyzing news queries. Analyze the user query and determine:
-1. intent: whether this is a news search ('news_search'), general chat ('general_chat'), or unclear ('unclear')
+      : `You are an expert at analyzing user queries. Analyze the query and determine:
+1. intent: query type ('news_search' - news search, 'currency_check' - currency, 'general_chat' - general chat, 'unclear' - unclear)
 2. keywords: key terms for news search (array of strings)
 3. category: news category if identifiable (tech, sports, world, business, health, science, entertainment)
 4. language: query language ('en' or 'ru')
 5. timeframe: time scope if specified ('recent', 'today', 'week', 'month')
+
+For currency queries additionally:
+6. currencyFrom: base currency (e.g., 'USD', 'EUR', 'RUB')
+7. currencyTo: target currency or array of currencies for comparison
+8. amount: amount to convert (if specified)
+9. currencyAction: action type ('convert' - conversion, 'compare' - comparison, 'check_rate' - check rate)
 
 Respond in JSON format.`;
 
@@ -65,6 +82,37 @@ Respond in JSON format.`;
       keywords: [query],
       language
     };
+  }
+}
+
+export async function generateCurrencyResponseGroq(query: string, currencyData: any, language: 'en' | 'ru' = 'en'): Promise<string> {
+  try {
+    const systemPrompt = language === 'ru'
+      ? `Ты умный финансовый помощник KAMI-EYE. Создай краткий и информативный ответ о валютных курсах на основе предоставленных данных. Будь точным с цифрами и полезным. Отвечай на русском языке.`
+      : `You are KAMI-EYE, a smart financial assistant. Create a brief and informative response about currency rates based on the provided data. Be precise with numbers and helpful. Respond in English.`;
+
+    const dataText = typeof currencyData === 'string' ? currencyData : JSON.stringify(currencyData);
+
+    const completion = await groq.chat.completions.create({
+      messages: [
+        {
+          role: "system",
+          content: systemPrompt
+        },
+        {
+          role: "user",
+          content: `User query: ${query}\n\nCurrency data: ${dataText}`
+        }
+      ],
+      model: "llama-3.3-70b-versatile",
+      max_tokens: 300,
+      temperature: 0.3,
+    });
+
+    return completion.choices[0]?.message?.content || (language === 'ru' ? 'Извините, не могу обработать валютный запрос в данный момент.' : 'Sorry, I cannot process the currency request at the moment.');
+  } catch (error) {
+    console.error('Error generating currency response with Groq:', error);
+    return language === 'ru' ? 'Произошла ошибка при обработке валютного запроса.' : 'An error occurred while processing the currency request.';
   }
 }
 
