@@ -43,7 +43,7 @@ Respond in JSON format.`;
           content: query
         }
       ],
-      model: "llama-3.1-70b-versatile", // Best model for understanding context
+      model: "llama-3.3-70b-versatile", // Latest and most capable model
       response_format: { type: "json_object" },
       max_tokens: 200,
       temperature: 0.1,
@@ -89,7 +89,7 @@ export async function generateNewsResponseGroq(query: string, articles: any[], l
           content: `User query: ${query}\n\nNews articles:\n${articlesText}`
         }
       ],
-      model: "llama-3.1-70b-versatile",
+      model: "llama-3.3-70b-versatile",
       max_tokens: 300,
       temperature: 0.7,
     });

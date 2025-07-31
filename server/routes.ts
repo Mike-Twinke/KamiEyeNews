@@ -24,13 +24,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { message, language } = chatRequestSchema.parse(req.body);
       
-      // Choose AI service based on available API keys
-      const useGroq = process.env.GROQ_API_KEY && !process.env.OPENAI_API_KEY;
-      
-      // Analyze the user's query to understand intent
-      const analysis = useGroq 
-        ? await analyzeNewsQueryGroq(message, language)
-        : await analyzeNewsQuery(message, language);
+      // Use Groq API as primary AI service
+      const analysis = await analyzeNewsQueryGroq(message, language);
       
       let articles: any[] = [];
       let responseMessage = '';
@@ -45,9 +40,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         });
         
         // Generate AI response based on found articles
-        responseMessage = useGroq
-          ? await generateNewsResponseGroq(message, articles, language)
-          : await generateNewsResponse(message, articles, language);
+        responseMessage = await generateNewsResponseGroq(message, articles, language);
       } else {
         // Handle general chat or unclear queries
         responseMessage = language === 'ru' 

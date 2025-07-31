@@ -21,27 +21,49 @@ export async function searchNews(options: NewsSearchOptions): Promise<NewsArticl
       sortBy = 'publishedAt'
     } = options;
 
-    let endpoint = `${NEWS_API_BASE_URL}/top-headlines`;
-    const params = new URLSearchParams({
+    const baseParams = {
       apiKey: NEWS_API_KEY,
-      language: language,
       pageSize: pageSize.toString(),
-      sortBy: sortBy
-    });
+    };
+
+    let endpoint: string;
+    let params: URLSearchParams;
 
     if (keywords.length > 0) {
+      // Use everything endpoint for keyword search
       endpoint = `${NEWS_API_BASE_URL}/everything`;
-      params.set('q', keywords.join(' OR '));
-      params.set('sortBy', sortBy);
-    }
+      params = new URLSearchParams({
+        ...baseParams,
+        q: keywords.join(' OR '),
+        sortBy: sortBy
+      });
+    } else {
+      // Use top-headlines for general/category news
+      endpoint = `${NEWS_API_BASE_URL}/top-headlines`;
+      params = new URLSearchParams({
+        ...baseParams,
+        sortBy: sortBy
+      });
 
-    if (category) {
-      params.set('category', category);
+      // Add language only for top-headlines
+      if (language === 'ru') {
+        // Russian news through top sources
+        params.set('sources', 'bbc-news,cnn,reuters');
+      } else {
+        params.set('language', language);
+      }
+
+      // Add category only for top-headlines
+      if (category) {
+        params.set('category', category);
+      }
     }
 
     const response = await fetch(`${endpoint}?${params}`);
     
     if (!response.ok) {
+      const errorText = await response.text();
+      console.error(`News API error: ${response.status} - ${errorText}`);
       throw new Error(`News API error: ${response.status}`);
     }
 

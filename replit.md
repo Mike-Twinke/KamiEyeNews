@@ -37,13 +37,14 @@ Database schema includes:
 - **News Articles Table**: Cached news articles with multilingual content and categorization
 
 ### AI Integration
-Integrates OpenAI GPT-4o for natural language processing and intelligent news query analysis. The AI service analyzes user queries to determine intent, extract keywords, and generate contextual responses with relevant news articles.
+Integrates Groq API with llama-3.3-70b-versatile model for ultra-fast natural language processing and intelligent news query analysis. The AI service analyzes user queries to determine intent, extract keywords, and generate contextual responses with relevant news articles.
 
 AI capabilities:
-- **Query Analysis**: Determines user intent (news search vs general chat)
-- **Keyword Extraction**: Identifies relevant search terms and categories
-- **Response Generation**: Creates contextual responses based on found articles
-- **Multilingual Support**: Handles both English and Russian languages
+- **Query Analysis**: Determines user intent (news search vs general chat) with high accuracy
+- **Keyword Extraction**: Identifies relevant search terms and categories using advanced LLM
+- **Response Generation**: Creates contextual responses based on found articles in real-time
+- **Multilingual Support**: Handles both English and Russian languages seamlessly
+- **High Performance**: Groq's infrastructure provides near-instant responses (sub-second)
 
 ### News Aggregation
 Implements news fetching through external APIs with caching and categorization. The system supports keyword-based search, category filtering, and trending news discovery.
@@ -58,7 +59,7 @@ News features:
 
 ### Core Technologies
 - **PostgreSQL**: Primary database via Neon serverless for scalable data storage
-- **OpenAI API**: GPT-4o model for natural language processing and response generation
+- **Groq API**: llama-3.3-70b-versatile model for ultra-fast natural language processing and response generation
 - **News API**: External news aggregation service for real-time news content
 - **Vite**: Build tool and development server with hot module replacement
 
