@@ -289,8 +289,12 @@ ${context?.style ? `Communication style: ${context.style}` : ''}
 Respond naturally, maintaining the dialogue.`;
 
     const historyContext = recentHistory.length > 0 
-      ? `\n\nПредыдущий контекст разговора:\n${recentHistory.map(msg => `${msg.role}: ${msg.content}`).join('\n')}\n`
+      ? (language === 'ru' 
+          ? `\n\nПредыдущий контекст разговора:\n${recentHistory.map(msg => `${msg.role}: ${msg.content}`).join('\n')}\n`
+          : `\n\nPrevious conversation context:\n${recentHistory.map(msg => `${msg.role}: ${msg.content}`).join('\n')}\n`)
       : '';
+
+    const userPrefix = language === 'ru' ? 'Пользователь:' : 'User:';
 
     const completion = await groq.chat.completions.create({
       messages: [
@@ -300,7 +304,7 @@ Respond naturally, maintaining the dialogue.`;
         },
         {
           role: "user",
-          content: `${historyContext}Пользователь: ${query}`
+          content: `${historyContext}${userPrefix} ${query}`
         }
       ],
       model: "llama-3.3-70b-versatile",
