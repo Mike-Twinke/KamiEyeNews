@@ -99,7 +99,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         responseMessage = await generateCurrencyResponseGroq(message, currencyData, language);
       } else if (analysis.intent === 'weather_check') {
         // Handle weather queries - explain limitations and suggest alternatives
-        const location = analysis.location || 'неизвестного места';
+        const location = analysis.location || (language === 'ru' ? 'неизвестного места' : 'unknown location');
         responseMessage = await generateWeatherResponseGroq(message, location, language);
       } else {
         // General chat response
