@@ -73,6 +73,14 @@ const translations: Translations = {
     en: 'Business',
     ru: 'Бизнес'
   },
+  'news.no_articles': {
+    en: 'No news articles available',
+    ru: 'Нет доступных новостей'
+  },
+  'news.try_again': {
+    en: 'Try again',
+    ru: 'Попробовать еще раз'
+  },
   'suggestions.latest_tech': {
     en: 'Latest tech news',
     ru: 'Последние новости технологий'
