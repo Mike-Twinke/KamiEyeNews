@@ -38,35 +38,60 @@ export async function searchNews(options: NewsSearchOptions): Promise<NewsArticl
         sortBy: sortBy
       });
     } else {
-      // Use top-headlines for general/category news
-      endpoint = `${NEWS_API_BASE_URL}/top-headlines`;
-      params = new URLSearchParams({
-        ...baseParams,
-        sortBy: sortBy
-      });
-
-      // Add category and language for top-headlines
-      if (category) {
-        // Map frontend categories to API categories
-        const categoryMap: Record<string, string> = {
-          'technology': 'technology',
-          'world': 'general', 
-          'sports': 'sports',
-          'business': 'business'
-        };
-        const apiCategory = categoryMap[category] || category;
-        params.set('category', apiCategory);
-      }
-      
-      // Set language or country for Russian content
+      // Use different strategy for Russian and English
       if (language === 'ru') {
-        params.set('country', 'ru');
+        // For Russian: use everything endpoint with category as keyword since country+category often returns empty
+        if (category) {
+          endpoint = `${NEWS_API_BASE_URL}/everything`;
+          const categoryKeywords: Record<string, string> = {
+            'technology': 'технологии OR tech OR IT',
+            'world': 'мир OR world OR international',
+            'sports': 'спорт OR sport OR football',
+            'business': 'бизнес OR business OR экономика'
+          };
+          const searchQuery = categoryKeywords[category] || category;
+          params = new URLSearchParams({
+            ...baseParams,
+            q: searchQuery,
+            language: 'ru',
+            sortBy: 'publishedAt'
+          });
+        } else {
+          // General Russian news
+          endpoint = `${NEWS_API_BASE_URL}/top-headlines`;
+          params = new URLSearchParams({
+            ...baseParams,
+            country: 'ru',
+            sortBy: sortBy
+          });
+        }
       } else {
+        // Use top-headlines for English/other languages
+        endpoint = `${NEWS_API_BASE_URL}/top-headlines`;
+        params = new URLSearchParams({
+          ...baseParams,
+          sortBy: sortBy
+        });
+
+        if (category) {
+          const categoryMap: Record<string, string> = {
+            'technology': 'technology',
+            'world': 'general', 
+            'sports': 'sports',
+            'business': 'business'
+          };
+          const apiCategory = categoryMap[category] || category;
+          params.set('category', apiCategory);
+        }
+        
         params.set('language', language);
       }
     }
 
-    const response = await fetch(`${endpoint}?${params}`);
+    const fullUrl = `${endpoint}?${params}`;
+    console.log(`Fetching news from: ${fullUrl}`);
+    
+    const response = await fetch(fullUrl);
     
     if (!response.ok) {
       const errorText = await response.text();
@@ -75,6 +100,7 @@ export async function searchNews(options: NewsSearchOptions): Promise<NewsArticl
     }
 
     const data = await response.json();
+    console.log(`News API response: ${data.totalResults} articles found`);
     
     return data.articles?.map((article: any) => ({
       id: `${Date.now()}-${Math.random()}`,
