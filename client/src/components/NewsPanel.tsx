@@ -85,8 +85,8 @@ export function NewsPanel({ isVisible, onClose }: NewsPanelProps) {
       {/* Content Area with News and Currency */}
       <ScrollArea className="flex-1 p-4" data-testid="scroll-news-feed">
         <div className="space-y-6">
-          {/* Currency Widget */}
-          <CurrencyWidget />
+          {/* Show Currency Widget only for 'all' category */}
+          {activeCategory === 'all' && <CurrencyWidget />}
           
           {/* News Feed */}
           {isLoading ? (
@@ -107,7 +107,12 @@ export function NewsPanel({ isVisible, onClose }: NewsPanelProps) {
             </div>
           ) : (
             <div className="text-center py-8 text-gray-500" data-testid="text-no-news">
-              <p className="text-sm">No news articles available</p>
+              <p className="text-sm">
+                {activeCategory === 'all' 
+                  ? t('news.no_articles') 
+                  : `${t('news.no_articles')} (${categories.find(c => c.id === activeCategory)?.label})`
+                }
+              </p>
               <Button 
                 variant="outline" 
                 size="sm" 
@@ -115,7 +120,7 @@ export function NewsPanel({ isVisible, onClose }: NewsPanelProps) {
                 onClick={handleRefresh}
                 data-testid="button-retry-news"
               >
-                Try again
+                {t('news.try_again')}
               </Button>
             </div>
           )}

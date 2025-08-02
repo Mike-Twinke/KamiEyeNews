@@ -47,7 +47,15 @@ export async function searchNews(options: NewsSearchOptions): Promise<NewsArticl
 
       // Add category and language for top-headlines
       if (category) {
-        params.set('category', category);
+        // Map frontend categories to API categories
+        const categoryMap: Record<string, string> = {
+          'technology': 'technology',
+          'world': 'general', 
+          'sports': 'sports',
+          'business': 'business'
+        };
+        const apiCategory = categoryMap[category] || category;
+        params.set('category', apiCategory);
       }
       
       // Set language or country for Russian content
