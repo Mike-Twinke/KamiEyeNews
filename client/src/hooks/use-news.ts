@@ -10,14 +10,14 @@ export function useRecommendedNews(language: Language) {
       if (!response.ok) throw new Error('Failed to fetch recommended news');
       return response.json() as Promise<NewsResponse>;
     },
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    staleTime: 30 * 1000, // 30 seconds
   });
 }
 
 export function useTrendingNews(language: Language) {
   return useQuery<NewsResponse>({
     queryKey: ['/api/news/trending', language],
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    staleTime: 30 * 1000, // 30 seconds
   });
 }
 
@@ -30,7 +30,7 @@ export function useCategoryNews(category: string, language: Language) {
       return response.json() as Promise<NewsResponse>;
     },
     enabled: !!category && category !== 'all',
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    staleTime: 30 * 1000, // 30 seconds
   });
 }
 
@@ -39,23 +39,14 @@ export function useRefreshNews() {
   
   return useMutation({
     mutationFn: async () => {
-      // Invalidate all news queries to force refresh
-      await queryClient.invalidateQueries({ 
+      // Remove all cached news data and refetch
+      await queryClient.resetQueries({ 
         predicate: (query) => {
           const key = query.queryKey[0] as string;
           return key?.includes('/api/news');
         }
       });
       return true;
-    },
-    onSuccess: () => {
-      // Optionally refetch immediately
-      queryClient.refetchQueries({
-        predicate: (query) => {
-          const key = query.queryKey[0] as string;
-          return key?.includes('/api/news');
-        }
-      });
     }
   });
 }
