@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, timestamp, json } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, timestamp, json, integer, real, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -44,6 +44,47 @@ export const newsArticles = pgTable("news_articles", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+// User interaction tracking for AI recommendations
+export const userInteractions = pgTable("user_interactions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id"),
+  sessionId: varchar("session_id"),
+  articleId: varchar("article_id"),
+  actionType: text("action_type").notNull(), // 'view', 'click', 'share', 'like', 'read_time'
+  actionValue: real("action_value"), // read time in seconds, rating value, etc.
+  timestamp: timestamp("timestamp").defaultNow(),
+  metadata: json("metadata"), // Additional context data
+});
+
+// User preferences and profile for personalization
+export const userPreferences = pgTable("user_preferences", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id"),
+  categories: json("categories").$type<string[]>(), // Preferred news categories
+  sources: json("sources").$type<string[]>(), // Preferred news sources
+  keywords: json("keywords").$type<string[]>(), // Interest keywords
+  language: text("language").default('en'),
+  readingSpeed: real("reading_speed"), // Words per minute
+  sessionLength: real("session_length"), // Average session time
+  timeZone: text("time_zone"),
+  preferredTopics: json("preferred_topics").$type<Record<string, number>>(), // Topic weights
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// AI-generated article recommendations
+export const articleRecommendations = pgTable("article_recommendations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id"),
+  articleId: varchar("article_id"),
+  score: real("score").notNull(), // Recommendation confidence score (0-1)
+  reason: text("reason"), // Why this article was recommended
+  algorithmVersion: text("algorithm_version").default('v1.0'),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  viewedAt: timestamp("viewed_at"),
+  clickedAt: timestamp("clicked_at"),
+});
+
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
@@ -75,6 +116,35 @@ export const insertNewsArticleSchema = createInsertSchema(newsArticles).pick({
   language: true,
 });
 
+export const insertUserInteractionSchema = createInsertSchema(userInteractions).pick({
+  userId: true,
+  sessionId: true,
+  articleId: true,
+  actionType: true,
+  actionValue: true,
+  metadata: true,
+});
+
+export const insertUserPreferencesSchema = createInsertSchema(userPreferences).pick({
+  userId: true,
+  categories: true,
+  sources: true,
+  keywords: true,
+  language: true,
+  readingSpeed: true,
+  sessionLength: true,
+  timeZone: true,
+  preferredTopics: true,
+});
+
+export const insertArticleRecommendationSchema = createInsertSchema(articleRecommendations).pick({
+  userId: true,
+  articleId: true,
+  score: true,
+  reason: true,
+  algorithmVersion: true,
+});
+
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertChatMessage = z.infer<typeof insertChatMessageSchema>;
@@ -83,6 +153,12 @@ export type InsertChatSession = z.infer<typeof insertChatSessionSchema>;
 export type ChatSession = typeof chatSessions.$inferSelect;
 export type InsertNewsArticle = z.infer<typeof insertNewsArticleSchema>;
 export type NewsArticle = typeof newsArticles.$inferSelect;
+export type InsertUserInteraction = z.infer<typeof insertUserInteractionSchema>;
+export type UserInteraction = typeof userInteractions.$inferSelect;
+export type InsertUserPreferences = z.infer<typeof insertUserPreferencesSchema>;
+export type UserPreferences = typeof userPreferences.$inferSelect;
+export type InsertArticleRecommendation = z.infer<typeof insertArticleRecommendationSchema>;
+export type ArticleRecommendation = typeof articleRecommendations.$inferSelect;
 
 // API Response types
 export type ChatResponse = {
@@ -100,4 +176,19 @@ export type ChatResponse = {
 export type NewsResponse = {
   articles: NewsArticle[];
   totalResults: number;
+  recommendations?: ArticleRecommendation[];
+};
+
+export type RecommendationResponse = {
+  recommendations: (ArticleRecommendation & { article: NewsArticle })[];
+  totalResults: number;
+  userProfile?: {
+    categories: string[];
+    preferredTopics: Record<string, number>;
+    readingPatterns: {
+      averageReadTime: number;
+      preferredSources: string[];
+      sessionLength: number;
+    };
+  };
 };

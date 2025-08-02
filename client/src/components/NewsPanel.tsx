@@ -6,6 +6,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useRecommendedNews, useCategoryNews, useRefreshNews } from '@/hooks/use-news';
 import { NewsCard } from './NewsCard';
 import { CurrencyWidget } from './CurrencyWidget';
+import { RecommendationPanel } from './RecommendationPanel';
 
 interface NewsPanelProps {
   isVisible: boolean;
@@ -85,6 +86,9 @@ export function NewsPanel({ isVisible, onClose }: NewsPanelProps) {
       {/* Content Area with News and Currency */}
       <ScrollArea className="flex-1 p-4" data-testid="scroll-news-feed">
         <div className="space-y-6">
+          {/* Show AI Recommendations for 'all' category */}
+          {activeCategory === 'all' && <RecommendationPanel />}
+          
           {/* Show Currency Widget only for 'all' category */}
           {activeCategory === 'all' && <CurrencyWidget />}
           

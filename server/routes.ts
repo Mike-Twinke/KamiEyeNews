@@ -7,7 +7,8 @@ import { ChatSessionService } from "./services/chatSession";
 import { getExchangeRate, getCurrencyComparison, getPopularCurrencies, getAllWorldCurrencies, getMajorCurrencies, formatCurrency, getCurrencyName } from "./services/currency";
 import { getCurrentWeather, getWeatherForecast } from "./services/weather";
 import { searchNews, getRecommendedNews, getTrendingNews } from "./services/news";
-import { ChatResponse, NewsResponse } from "@shared/schema";
+import { recommendationEngine } from "./services/recommendation";
+import { ChatResponse, NewsResponse, RecommendationResponse } from "@shared/schema";
 
 const chatRequestSchema = z.object({
   message: z.string().min(1),
@@ -374,6 +375,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
         error: 'Failed to get weather forecast',
         details: error instanceof Error ? error.message : 'Unknown error'
       });
+    }
+  });
+
+  // AI-Powered Recommendation endpoints
+  app.get("/api/recommendations/:userId", async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const { language = 'en' } = req.query;
+      
+      const recommendations = await recommendationEngine.generateRecommendations(
+        userId, 
+        language as 'en' | 'ru'
+      );
+      
+      res.json(recommendations);
+    } catch (error) {
+      console.error('Recommendations endpoint error:', error);
+      res.status(500).json({ 
+        recommendations: [], 
+        totalResults: 0 
+      });
+    }
+  });
+
+  // Track user interactions with articles
+  app.post("/api/interactions", async (req, res) => {
+    try {
+      const { userId, sessionId, articleId, actionType, actionValue, metadata } = req.body;
+      
+      if (!userId || !sessionId || !articleId || !actionType) {
+        return res.status(400).json({ error: 'Missing required fields' });
+      }
+
+      await recommendationEngine.trackInteraction(
+        userId, 
+        sessionId, 
+        articleId, 
+        actionType, 
+        actionValue, 
+        metadata
+      );
+      
+      res.json({ success: true });
+    } catch (error) {
+      console.error('Interaction tracking error:', error);
+      res.status(500).json({ error: 'Failed to track interaction' });
     }
   });
 
