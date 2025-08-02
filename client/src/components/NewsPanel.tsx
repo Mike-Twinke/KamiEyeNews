@@ -71,8 +71,8 @@ export function NewsPanel({ isVisible, onClose }: NewsPanelProps) {
               size="sm"
               className={`px-3 py-1 rounded-full text-xs whitespace-nowrap ${
                 activeCategory === category.id 
-                  ? 'bg-blue-600 text-white' 
-                  : 'bg-white border border-gray-200 hover:bg-gray-50'
+                  ? 'bg-blue-600 text-white dark:bg-blue-500 dark:text-white' 
+                  : 'bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-600'
               }`}
               onClick={() => setActiveCategory(category.id)}
               data-testid={`button-category-${category.id}`}
