@@ -131,12 +131,13 @@ export function NewsPanel({ isVisible, onClose }: NewsPanelProps) {
       <div className="p-4 border-t border-gray-200">
         <Button 
           variant="outline" 
-          className="w-full"
+          size="sm" 
+          className="w-full flex items-center gap-2"
           onClick={handleRefresh}
           disabled={refreshMutation.isPending}
-          data-testid="button-refresh-recommendations"
+          data-testid="button-refresh-news"
         >
-          <RefreshCw className={`w-4 h-4 mr-2 ${refreshMutation.isPending ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-4 h-4 ${refreshMutation.isPending ? 'animate-spin' : ''}`} />
           {t('news.refresh_recommendations')}
         </Button>
       </div>

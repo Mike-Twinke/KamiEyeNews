@@ -40,8 +40,22 @@ export function useRefreshNews() {
   return useMutation({
     mutationFn: async () => {
       // Invalidate all news queries to force refresh
-      queryClient.invalidateQueries({ queryKey: ['/api/news'] });
+      await queryClient.invalidateQueries({ 
+        predicate: (query) => {
+          const key = query.queryKey[0] as string;
+          return key?.includes('/api/news');
+        }
+      });
       return true;
     },
+    onSuccess: () => {
+      // Optionally refetch immediately
+      queryClient.refetchQueries({
+        predicate: (query) => {
+          const key = query.queryKey[0] as string;
+          return key?.includes('/api/news');
+        }
+      });
+    }
   });
 }
