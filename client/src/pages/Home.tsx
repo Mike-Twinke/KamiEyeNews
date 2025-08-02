@@ -15,26 +15,26 @@ export default function Home() {
   };
 
   const getDisplayName = () => {
-    if (user?.firstName && user?.lastName) {
+    if (user && 'firstName' in user && 'lastName' in user && user.firstName && user.lastName) {
       return `${user.firstName} ${user.lastName}`;
     }
-    if (user?.firstName) {
+    if (user && 'firstName' in user && user.firstName) {
       return user.firstName;
     }
-    if (user?.email) {
+    if (user && 'email' in user && user.email) {
       return user.email.split('@')[0];
     }
     return language === 'ru' ? 'Пользователь' : 'User';
   };
 
   const getInitials = () => {
-    if (user?.firstName && user?.lastName) {
+    if (user && 'firstName' in user && 'lastName' in user && user.firstName && user.lastName) {
       return `${user.firstName[0]}${user.lastName[0]}`.toUpperCase();
     }
-    if (user?.firstName) {
+    if (user && 'firstName' in user && user.firstName) {
       return user.firstName.slice(0, 2).toUpperCase();
     }
-    if (user?.email) {
+    if (user && 'email' in user && user.email) {
       return user.email.slice(0, 2).toUpperCase();
     }
     return 'KE';
@@ -68,7 +68,7 @@ export default function Home() {
 
               {/* User Avatar */}
               <Avatar className="h-8 w-8">
-                <AvatarImage src={user?.profileImageUrl || undefined} alt={getDisplayName()} />
+                <AvatarImage src={(user && 'profileImageUrl' in user) ? user.profileImageUrl || undefined : undefined} alt={getDisplayName()} />
                 <AvatarFallback className="bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300 text-xs">
                   {getInitials()}
                 </AvatarFallback>

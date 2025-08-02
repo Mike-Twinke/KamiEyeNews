@@ -117,6 +117,12 @@ export async function searchNews(options: NewsSearchOptions): Promise<NewsArticl
     })) || [];
   } catch (error) {
     console.error('Error fetching news:', error);
+    
+    // Return informative error message for rate limiting
+    if (error.message.includes('429')) {
+      console.log('NEWS API RATE LIMITED: Please wait or upgrade API plan');
+    }
+    
     return [];
   }
 }

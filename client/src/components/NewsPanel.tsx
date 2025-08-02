@@ -111,21 +111,36 @@ export function NewsPanel({ isVisible, onClose }: NewsPanelProps) {
             </div>
           ) : (
             <div className="text-center py-8 text-gray-500" data-testid="text-no-news">
-              <p className="text-sm">
-                {activeCategory === 'all' 
-                  ? t('news.no_articles') 
-                  : `${t('news.no_articles')} (${categories.find(c => c.id === activeCategory)?.label})`
+              <div className="mb-4">
+                <svg className="w-12 h-12 mx-auto text-gray-400 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <p className="font-medium mb-2">
+                {language === 'ru' ? 'Новости временно недоступны' : 'News temporarily unavailable'}
+              </p>
+              <p className="text-sm text-gray-400 mb-4">
+                {language === 'ru' 
+                  ? 'API достиг лимита запросов. Попробуйте позже'
+                  : 'API rate limit reached. Please try again later'
                 }
               </p>
-              <Button 
-                variant="outline" 
-                size="sm" 
-                className="mt-2"
-                onClick={handleRefresh}
-                data-testid="button-retry-news"
-              >
-                {t('news.try_again')}
-              </Button>
+              <div className="space-y-2">
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={handleRefresh}
+                  data-testid="button-retry-news"
+                >
+                  {language === 'ru' ? 'Попробовать снова' : 'Try again'}
+                </Button>
+                <p className="text-xs text-gray-400">
+                  {language === 'ru' 
+                    ? 'Используйте чат для поиска новостей'
+                    : 'Use chat to search for news'
+                  }
+                </p>
+              </div>
             </div>
           )}
         </div>
