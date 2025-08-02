@@ -81,7 +81,7 @@ export async function getCurrencyComparison(baseCurrency: string, targetCurrenci
 }
 
 export async function getPopularCurrencies(): Promise<CurrencyComparison | null> {
-  const popularCurrencies = ['EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'CNY', 'RUB'];
+  const popularCurrencies = ['EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'CNY', 'RUB', 'UAH'];
   return getCurrencyComparison('USD', popularCurrencies);
 }
 
@@ -116,7 +116,7 @@ export async function getMajorCurrencies(baseCurrency: string = 'USD'): Promise<
   const majorCurrencies = [
     'EUR', 'GBP', 'JPY', 'CHF', 'CAD', 'AUD', 'CNY', 'RUB', 
     'KRW', 'INR', 'BRL', 'MXN', 'NOK', 'SEK', 'DKK', 'PLN', 
-    'TRY', 'ZAR', 'SGD', 'HKD', 'NZD', 'ILS', 'AED', 'SAR'
+    'TRY', 'ZAR', 'SGD', 'HKD', 'NZD', 'ILS', 'AED', 'SAR', 'UAH'
   ];
   return getCurrencyComparison(baseCurrency, majorCurrencies);
 }
@@ -148,6 +148,7 @@ export const CURRENCY_NAMES: Record<string, string> = {
   'ILS': 'Israeli Shekel',
   'AED': 'UAE Dirham',
   'SAR': 'Saudi Riyal',
+  'UAH': 'Ukrainian Hryvnia',
   'THB': 'Thai Baht',
   'MYR': 'Malaysian Ringgit',
   'PHP': 'Philippine Peso',
