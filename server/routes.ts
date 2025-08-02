@@ -169,15 +169,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const { category } = req.params;
       const { language = 'en', page = 1, limit = 10 } = newsRequestSchema.parse(req.query);
       
-      const articles = await searchNews({
-        category,
-        language,
-        pageSize: 20, // Get more articles
-        sortBy: Math.random() > 0.5 ? 'publishedAt' : 'popularity' // Random sort for variety
-      });
+      // Enhanced category search with more diverse sources
+      const promises = [
+        // Main category search
+        searchNews({
+          category,
+          language,
+          pageSize: 15,
+          sortBy: Math.random() > 0.5 ? 'publishedAt' : 'popularity'
+        })
+      ];
+
+      // Add related keyword searches for more variety
+      if (category === 'world') {
+        const worldKeywords = language === 'ru' ? 
+          ['международные события', 'глобальные новости', 'мировая политика'] :
+          ['international events', 'global news', 'world politics', 'foreign affairs'];
+        
+        promises.push(
+          searchNews({
+            keywords: [worldKeywords[Math.floor(Math.random() * worldKeywords.length)]],
+            language,
+            pageSize: 10,
+            sortBy: 'publishedAt'
+          })
+        );
+      }
+
+      const results = await Promise.all(promises);
+      const allArticles = results.flat();
       
-      // Shuffle articles and return 10 random ones for variety
-      const shuffledArticles = articles.sort(() => Math.random() - 0.5).slice(0, 10);
+      // Remove duplicates and shuffle
+      const uniqueArticles = allArticles.filter((article, index, arr) => 
+        arr.findIndex(a => a.title === article.title) === index
+      );
+      
+      const shuffledArticles = uniqueArticles.sort(() => Math.random() - 0.5).slice(0, 15);
       
       const response: NewsResponse = {
         articles: shuffledArticles,

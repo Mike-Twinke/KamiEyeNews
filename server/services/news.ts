@@ -122,25 +122,45 @@ export async function searchNews(options: NewsSearchOptions): Promise<NewsArticl
 }
 
 export async function getRecommendedNews(language: 'en' | 'ru' = 'en'): Promise<NewsArticle[]> {
-  const categories = ['technology', 'business', 'science', 'sports', 'health'];
-  const articlesPerCategory = 3; // Get more articles to have variety
+  const categories = ['technology', 'business', 'science', 'sports', 'health', 'entertainment'];
+  const articlesPerCategory = 2;
+  
+  // Add world news from different regions for variety
+  const worldKeywords = language === 'ru' ? 
+    ['мир', 'международные новости', 'глобальные события', 'Европа', 'Азия', 'Америка'] :
+    ['world', 'international', 'global', 'Europe', 'Asia', 'America', 'breaking news'];
   
   try {
-    const promises = categories.map(category =>
+    // Get category news
+    const categoryPromises = categories.map(category =>
       searchNews({
         category,
         language,
         pageSize: articlesPerCategory,
-        sortBy: Math.random() > 0.5 ? 'publishedAt' : 'popularity' // Random sort for variety
+        sortBy: Math.random() > 0.5 ? 'publishedAt' : 'popularity'
       })
     );
 
-    const results = await Promise.all(promises);
-    const allArticles = results.flat();
+    // Get international news with varied keywords
+    const worldPromises = worldKeywords.slice(0, 3).map(keyword =>
+      searchNews({
+        keywords: [keyword],
+        language,
+        pageSize: 2,
+        sortBy: 'publishedAt'
+      })
+    );
+
+    const [categoryResults, worldResults] = await Promise.all([
+      Promise.all(categoryPromises),
+      Promise.all(worldPromises)
+    ]);
     
-    // Shuffle articles and return 10 random ones
+    const allArticles = [...categoryResults.flat(), ...worldResults.flat()];
+    
+    // Shuffle articles and return 15 diverse ones
     const shuffled = allArticles.sort(() => Math.random() - 0.5);
-    return shuffled.slice(0, 10);
+    return shuffled.slice(0, 15);
   } catch (error) {
     console.error('Error fetching recommended news:', error);
     return [];
@@ -148,9 +168,36 @@ export async function getRecommendedNews(language: 'en' | 'ru' = 'en'): Promise<
 }
 
 export async function getTrendingNews(language: 'en' | 'ru' = 'en'): Promise<NewsArticle[]> {
-  return searchNews({
-    language,
-    pageSize: 20,
-    sortBy: 'popularity'
-  });
+  // Get trending news from multiple sources and regions
+  const trendingKeywords = language === 'ru' ? 
+    ['трендинг', 'популярное', 'вирусное', 'горячие новости', 'обсуждаемое'] :
+    ['trending', 'viral', 'popular', 'hot news', 'breaking', 'latest'];
+  
+  const promises = [
+    // General trending
+    searchNews({
+      language,
+      pageSize: 10,
+      sortBy: 'popularity'
+    }),
+    // Keyword-based trending
+    ...trendingKeywords.slice(0, 2).map(keyword =>
+      searchNews({
+        keywords: [keyword],
+        language,
+        pageSize: 5,
+        sortBy: 'publishedAt'
+      })
+    )
+  ];
+
+  const results = await Promise.all(promises);
+  const allArticles = results.flat();
+  
+  // Remove duplicates and shuffle
+  const uniqueArticles = allArticles.filter((article, index, arr) => 
+    arr.findIndex(a => a.title === article.title) === index
+  );
+  
+  return uniqueArticles.sort(() => Math.random() - 0.5).slice(0, 20);
 }
