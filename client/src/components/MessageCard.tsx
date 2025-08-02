@@ -21,13 +21,8 @@ export function MessageCard({ message, onSuggestedQuery, showSuggestions, sugges
           <Bot className="w-4 h-4 text-white" />
         </div>
       )}
-      
       <div className={`max-w-2xl ${isUser ? 'order-first' : ''}`}>
-        <div className={`rounded-lg p-4 ${
-          isUser 
-            ? 'bg-blue-600 text-white ml-auto max-w-md' 
-            : 'bg-gray-50'
-        }`}>
+        <div className="rounded-lg p-4 bg-[#1f2937]">
           <p className="text-sm whitespace-pre-wrap" data-testid="text-message-content">
             {message.content}
           </p>
@@ -58,7 +53,6 @@ export function MessageCard({ message, onSuggestedQuery, showSuggestions, sugges
           </div>
         )}
       </div>
-
       {isUser && (
         <div className="w-8 h-8 bg-gray-300 rounded-full flex items-center justify-center flex-shrink-0">
           <User className="w-4 h-4 text-gray-600" />
