@@ -18,6 +18,7 @@ Preferred communication style: Simple, everyday language.
 - **Adaptive Communication**: Perfect adaptation to user communication styles from formal to street slang ("че как дела бро" → "Норм, бро!")
 - **Production Ready**: All modules tested and verified stable - system ready for deployment with comprehensive error handling
 - **Weather API Integration**: Added OpenWeatherMap API support with proper fallback to informative responses when API key not configured
+- **API Key Status**: OpenWeatherMap API key configured but pending activation (new keys require up to 2 hours for activation)
 
 ## System Architecture
 

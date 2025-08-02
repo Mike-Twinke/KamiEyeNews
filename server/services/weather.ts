@@ -43,12 +43,14 @@ export async function getCurrentWeather(location: string): Promise<WeatherData |
       return null;
     }
 
-    const response = await fetch(
-      `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(location)}&appid=${API_KEY}&units=metric&lang=en`
-    );
+    const url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(location)}&appid=${API_KEY}&units=metric&lang=en`;
+    const response = await fetch(url);
 
     if (!response.ok) {
       console.error('Weather API request failed:', response.status);
+      if (response.status === 401) {
+        console.error('Invalid API key. Check that the key is correct and activated.');
+      }
       return null;
     }
 
