@@ -34,7 +34,7 @@ export function MessageCard({ message, onSuggestedQuery, showSuggestions, sugges
                   key={index}
                   variant="outline"
                   size="sm"
-                  className="bg-white border border-gray-200 rounded-full px-3 py-1 text-xs hover:bg-gray-50 text-[#1f2d44]"
+                  className="bg-white border border-gray-200 rounded-full px-3 py-1 text-xs hover:bg-gray-50 text-[#1f2d44] dark:bg-gray-700 dark:border-gray-600 dark:text-gray-200 dark:hover:bg-gray-600"
                   onClick={() => onSuggestedQuery?.(suggestion)}
                   data-testid={`button-suggestion-${index}`}
                 >

@@ -50,14 +50,16 @@ export function ChatArea() {
   };
 
   const getCurrentTime = () => {
-    return new Date().toLocaleTimeString('en-US', { 
+    const locale = language === 'ru' ? 'ru-RU' : 'en-US';
+    return new Date().toLocaleTimeString(locale, { 
       hour: '2-digit', 
       minute: '2-digit' 
     });
   };
 
   const getCurrentDate = () => {
-    return new Date().toLocaleDateString('en-US', { 
+    const locale = language === 'ru' ? 'ru-RU' : 'en-US';
+    return new Date().toLocaleDateString(locale, { 
       year: 'numeric', 
       month: 'long', 
       day: 'numeric' 
