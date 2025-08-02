@@ -5,6 +5,7 @@ import { analyzeNewsQuery, generateNewsResponse } from "./services/openai";
 import { analyzeNewsQueryGroq, generateNewsResponseGroq, generateCurrencyResponseGroq, generateGeneralResponseGroq, generateContextualResponseGroq, generateWeatherResponseGroq } from "./services/groq";
 import { ChatSessionService } from "./services/chatSession";
 import { getExchangeRate, getCurrencyComparison, getPopularCurrencies, getAllWorldCurrencies, getMajorCurrencies, formatCurrency, getCurrencyName } from "./services/currency";
+import { getCurrentWeather, getWeatherForecast } from "./services/weather";
 import { searchNews, getRecommendedNews, getTrendingNews } from "./services/news";
 import { ChatResponse, NewsResponse } from "@shared/schema";
 
@@ -60,7 +61,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           const messageText = message.toLowerCase();
           
           // Check for specific currencies mentioned
-          const currencyMentions = [];
+          const currencyMentions: string[] = [];
           if (messageText.includes('гривн') || messageText.includes('uah') || messageText.includes('hryvnia')) {
             currencyMentions.push('UAH');
           }
@@ -294,6 +295,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.error('Major currencies endpoint error:', error);
       res.status(500).json({ 
         error: 'Failed to get major currencies' 
+      });
+    }
+  });
+
+  // Weather endpoint for checking current weather
+  app.get("/api/weather/current/:location", async (req, res) => {
+    try {
+      const { location } = req.params;
+      const weatherData = await getCurrentWeather(location);
+      
+      if (!weatherData) {
+        return res.status(503).json({ 
+          error: 'Weather data unavailable. API key not configured or API request failed.',
+          suggestion: 'Please configure OPENWEATHER_API_KEY environment variable'
+        });
+      }
+      
+      res.json(weatherData);
+    } catch (error) {
+      console.error('Weather endpoint error:', error);
+      res.status(500).json({ 
+        error: 'Failed to get weather data',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // Weather forecast endpoint
+  app.get("/api/weather/forecast/:location", async (req, res) => {
+    try {
+      const { location } = req.params;
+      const days = parseInt(req.query.days as string) || 5;
+      const forecast = await getWeatherForecast(location, days);
+      
+      if (!forecast || forecast.length === 0) {
+        return res.status(503).json({ 
+          error: 'Weather forecast unavailable. API key not configured or API request failed.',
+          suggestion: 'Please configure OPENWEATHER_API_KEY environment variable'
+        });
+      }
+      
+      res.json({ forecast });
+    } catch (error) {
+      console.error('Weather forecast endpoint error:', error);
+      res.status(500).json({ 
+        error: 'Failed to get weather forecast',
+        details: error instanceof Error ? error.message : 'Unknown error'
       });
     }
   });

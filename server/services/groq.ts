@@ -370,65 +370,142 @@ Respond naturally, maintaining the dialogue.`;
 
 export async function generateWeatherResponseGroq(query: string, location: string, language: 'en' | 'ru' = 'en'): Promise<string> {
   try {
-    const systemPrompt = language === 'ru'
-      ? `Ты KAMI-EYE - умный браузерный помощник. ОБЯЗАТЕЛЬНО отвечай ТОЛЬКО на русском языке.
+    // Import weather service
+    const { getCurrentWeather } = await import('./weather.js');
+    
+    // Try to get real weather data
+    const weatherData = await getCurrentWeather(location);
+    
+    if (weatherData) {
+      // Generate response with real weather data
+      const systemPrompt = language === 'ru'
+        ? `Ты KAMI-EYE - продвинутый погодный помощник с доступом к актуальным данным. ОБЯЗАТЕЛЬНО отвечай ТОЛЬКО на русском языке.
 
 КРИТИЧЕСКИ ВАЖНО:
 - ВСЕГДА отвечай на русском языке, независимо от содержания
 - НИ ОДНОГО слова на английском языке
 - Используй только кириллицу и русские слова
 
-ПОГОДНЫЕ ЗАПРОСЫ:
-- Объясни что у тебя нет доступа к текущим данным о погоде
-- Предложи проверить надежные погодные сайты или приложения
-- Дай общую информацию о климате города, если знаешь
-- Используй разговорный стиль, соответствующий пользователю
-
 ТВОЯ РОЛЬ:
-- Ты браузерный ИИ-помощник для новостей и валют
-- У тебя нет доступа к API погоды
-- Будь честным и полезным
-- Предложи альтернативные способы получения информации
+- У тебя есть актуальные погодные данные
+- Представь информацию в понятном и полезном формате
+- Адаптируйся к стилю общения пользователя
 
-Отвечай естественно на погодный запрос. ТОЛЬКО НА РУССКОМ ЯЗЫКЕ!`
-      : `You are KAMI-EYE, a smart browser assistant. ALWAYS respond ONLY in English.
+СТИЛЬ АДАПТАЦИИ:
+- Если пользователь пишет неформально ("погодка", "че там на улице") - отвечай дружески
+- Если формально - отвечай профессионально
+- Используй подходящие выражения для погоды
+
+ФОРМАТ ОТВЕТА:
+- Начни с температуры и описания
+- Добавь ощущаемую температуру, влажность, ветер
+- Будь естественным и полезным
+- ТОЛЬКО НА РУССКОМ ЯЗЫКЕ!`
+        : `You are KAMI-EYE, an advanced weather assistant with access to current data. ALWAYS respond ONLY in English.
 
 CRITICALLY IMPORTANT:
 - ALWAYS respond in English language, regardless of content
 - NO words in any other language
 - Use only English words and phrases
 
-WEATHER REQUESTS:
-- Explain that you don't have access to current weather data
-- Suggest checking reliable weather websites or apps
-- Give general climate information about the city if you know it
-- Use conversational style matching the user
+YOUR ROLE:
+- You have access to current weather data
+- Present information in clear and useful format
+- Adapt to user's communication style
+
+STYLE ADAPTATION:
+- If user writes informally ("what's the weather like") - respond friendly
+- If formally - respond professionally
+- Use appropriate weather expressions
+
+RESPONSE FORMAT:
+- Start with temperature and description
+- Add feels like, humidity, wind information
+- Be natural and helpful
+- ONLY IN ENGLISH!`;
+
+      const completion = await groq.chat.completions.create({
+        messages: [
+          {
+            role: "system",
+            content: systemPrompt
+          },
+          {
+            role: "user",
+            content: `User query: ${query}
+            
+Weather data for ${weatherData.location}:
+- Temperature: ${weatherData.temperature}°C
+- Feels like: ${weatherData.feelsLike}°C
+- Condition: ${weatherData.description}
+- Humidity: ${weatherData.humidity}%
+- Wind speed: ${weatherData.windSpeed} km/h
+- Pressure: ${weatherData.pressure} hPa
+- Visibility: ${weatherData.visibility} km`
+          }
+        ],
+        model: "llama-3.3-70b-versatile",
+        max_tokens: 300,
+        temperature: 0.7,
+      });
+
+      return completion.choices[0]?.message?.content || (language === 'ru' ? 'Извините, не могу обработать погодные данные.' : 'Sorry, I cannot process weather data.');
+    } else {
+      // Fallback to honest response about no API access
+      const systemPrompt = language === 'ru'
+        ? `Ты KAMI-EYE - честный погодный помощник. ОБЯЗАТЕЛЬНО отвечай ТОЛЬКО на русском языке.
+
+КРИТИЧЕСКИ ВАЖНО:
+- ВСЕГДА отвечай на русском языке, независимо от содержания
+- НИ ОДНОГО слова на английском языке
+- Используй только кириллицу и русские слова
+
+ТВОЯ РОЛЬ:
+- Честно объясни, что API ключ для погоды не настроен
+- Предложи альтернативные источники погоды
+- Дай общую климатическую информацию о регионе
+- Адаптируйся к стилю общения пользователя
+
+СТИЛЬ АДАПТАЦИИ:
+- Если пользователь пишет неформально - отвечай дружески
+- Если формально - отвечай профессионально
+- ТОЛЬКО НА РУССКОМ ЯЗЫКЕ!`
+        : `You are KAMI-EYE, an honest weather assistant. ALWAYS respond ONLY in English.
+
+CRITICALLY IMPORTANT:
+- ALWAYS respond in English language, regardless of content
+- NO words in any other language
+- Use only English words and phrases
 
 YOUR ROLE:
-- You're a browser AI assistant for news and currencies
-- You don't have access to weather APIs
-- Be honest and helpful
-- Suggest alternative ways to get information
+- Honestly explain that weather API key is not configured
+- Suggest alternative weather sources
+- Provide general climate information about the region
+- Adapt to user's communication style
 
-Respond naturally to the weather request. ONLY IN ENGLISH!`;
+STYLE ADAPTATION:
+- If user writes informally - respond friendly
+- If formally - respond professionally
+- ONLY IN ENGLISH!`;
 
-    const completion = await groq.chat.completions.create({
-      messages: [
-        {
-          role: "system",
-          content: systemPrompt
-        },
-        {
-          role: "user",
-          content: `User asks about weather in: ${location}\nQuery: ${query}`
-        }
-      ],
-      model: "llama-3.3-70b-versatile",
-      max_tokens: 300,
-      temperature: 0.7,
-    });
+      const completion = await groq.chat.completions.create({
+        messages: [
+          {
+            role: "system",
+            content: systemPrompt
+          },
+          {
+            role: "user",
+            content: `User asks about weather in: ${location}\nQuery: ${query}`
+          }
+        ],
+        model: "llama-3.3-70b-versatile",
+        max_tokens: 300,
+        temperature: 0.7,
+      });
 
-    return completion.choices[0]?.message?.content || (language === 'ru' ? 'Извините, не могу предоставить информацию о погоде в данный момент.' : 'Sorry, I cannot provide weather information at the moment.');
+      return completion.choices[0]?.message?.content || (language === 'ru' ? 'Извините, не могу предоставить информацию о погоде в данный момент.' : 'Sorry, I cannot provide weather information at the moment.');
+    }
   } catch (error) {
     console.error('Error generating weather response with Groq:', error);
     return language === 'ru' ? 'Произошла ошибка при обработке погодного запроса.' : 'An error occurred while processing the weather request.';
