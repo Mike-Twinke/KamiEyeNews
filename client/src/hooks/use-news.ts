@@ -6,8 +6,9 @@ export function useRecommendedNews(language: Language) {
   return useQuery<NewsResponse>({
     queryKey: ['/api/news/recommended', language],
     queryFn: async () => {
-      const response = await apiRequest(`/api/news/recommended?language=${language}`);
-      return response as NewsResponse;
+      const response = await fetch(`/api/news/recommended?language=${language}`);
+      if (!response.ok) throw new Error('Failed to fetch recommended news');
+      return response.json() as Promise<NewsResponse>;
     },
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
@@ -24,10 +25,11 @@ export function useCategoryNews(category: string, language: Language) {
   return useQuery<NewsResponse>({
     queryKey: ['/api/news/category', category, language],
     queryFn: async () => {
-      const response = await apiRequest(`/api/news/category/${category}?language=${language}`);
-      return response as NewsResponse;
+      const response = await fetch(`/api/news/category/${category}?language=${language}`);
+      if (!response.ok) throw new Error(`Failed to fetch ${category} news`);
+      return response.json() as Promise<NewsResponse>;
     },
-    enabled: !!category,
+    enabled: !!category && category !== 'all',
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 }
