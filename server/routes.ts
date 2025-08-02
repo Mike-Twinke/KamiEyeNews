@@ -8,6 +8,8 @@ import { getExchangeRate, getCurrencyComparison, getPopularCurrencies, getAllWor
 import { getCurrentWeather, getWeatherForecast } from "./services/weather";
 import { searchNews, getRecommendedNews, getTrendingNews } from "./services/news";
 import { recommendationEngine } from "./services/recommendation";
+import { setupAuth, isAuthenticated } from "./replitAuth";
+import { storage } from "./storage";
 import { ChatResponse, NewsResponse, RecommendationResponse } from "@shared/schema";
 
 const chatRequestSchema = z.object({
@@ -24,6 +26,21 @@ const newsRequestSchema = z.object({
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Setup Replit Auth
+  await setupAuth(app);
+
+  // Auth routes
+  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const user = await storage.getUser(userId);
+      res.json(user);
+    } catch (error) {
+      console.error("Error fetching user:", error);
+      res.status(500).json({ message: "Failed to fetch user" });
+    }
+  });
+
   // Chat endpoint - processes user messages and returns AI responses with relevant news
   app.post("/api/chat", async (req, res) => {
     try {
