@@ -30,14 +30,14 @@ export function BrowserHeader({ onNavigate, onSearch }: BrowserHeaderProps) {
   };
 
   return (
-    <div className="bg-gray-50 border-b border-gray-200">
+    <div className="bg-gray-50 dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700">
       {/* Tabs Row */}
       <div className="flex items-end px-2 pt-2">
-        <div className="bg-white border-t border-l border-r border-gray-200 rounded-t-lg px-4 py-2 mr-1 flex items-center space-x-2 min-w-0 max-w-64" data-testid="browser-tab-active">
+        <div className="bg-white dark:bg-gray-700 border-t border-l border-r border-gray-200 dark:border-gray-600 rounded-t-lg px-4 py-2 mr-1 flex items-center space-x-2 min-w-0 max-w-64" data-testid="browser-tab-active">
           <div className="w-4 h-4 bg-gradient-to-r from-blue-500 to-blue-600 rounded-full flex items-center justify-center">
             <div className="w-2 h-2 bg-white rounded-full"></div>
           </div>
-          <span className="text-sm font-medium truncate">{t('browser.title')}</span>
+          <span className="text-sm font-medium truncate text-gray-900 dark:text-gray-100">{t('browser.title')}</span>
           <Button variant="ghost" size="sm" className="h-auto p-0 w-4 h-4" data-testid="button-close-tab">
             <Plus className="w-3 h-3 rotate-45" />
           </Button>
@@ -64,11 +64,11 @@ export function BrowserHeader({ onNavigate, onSearch }: BrowserHeaderProps) {
 
         {/* Address Bar */}
         <form onSubmit={handleAddressSubmit} className="flex-1">
-          <div className="flex items-center bg-white border border-gray-200 rounded-full px-4 py-2 focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-opacity-20">
-            <Search className="w-4 h-4 text-gray-500 mr-3" />
+          <div className="flex items-center bg-white dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-full px-4 py-2 focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-opacity-20">
+            <Search className="w-4 h-4 text-gray-500 dark:text-gray-400 mr-3" />
             <Input
               type="text"
-              className="flex-1 border-0 outline-none text-sm bg-transparent focus-visible:ring-0"
+              className="flex-1 border-0 outline-none text-sm bg-transparent focus-visible:ring-0 text-gray-900 dark:text-gray-100"
               placeholder={t('browser.search_placeholder')}
               value={addressValue}
               onChange={(e) => setAddressValue(e.target.value)}

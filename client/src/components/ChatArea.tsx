@@ -71,7 +71,7 @@ export function ChatArea() {
   ];
 
   return (
-    <div className="flex-1 flex flex-col bg-white">
+    <div className="flex-1 flex flex-col bg-white dark:bg-gray-900">
       {/* Chat Header */}
       <div className="bg-gradient-to-r from-blue-600 to-blue-500 text-white px-6 py-4">
         <div className="flex items-center justify-between">
@@ -104,7 +104,7 @@ export function ChatArea() {
               <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center flex-shrink-0">
                 <Bot className="w-4 h-4 text-white" />
               </div>
-              <div className="bg-gray-50 rounded-lg p-4 max-w-md">
+              <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 max-w-md">
                 <div className="flex space-x-1">
                   <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce"></div>
                   <div className="w-2 h-2 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: '0.1s' }}></div>
@@ -117,12 +117,12 @@ export function ChatArea() {
       </ScrollArea>
 
       {/* Chat Input Area */}
-      <div className="border-t border-gray-200 p-4">
+      <div className="border-t border-gray-200 dark:border-gray-700 p-4">
         <form onSubmit={handleSubmit} className="flex items-center space-x-3">
-          <div className="flex-1 flex items-center bg-gray-50 rounded-full px-4 py-3 focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-opacity-20">
+          <div className="flex-1 flex items-center bg-gray-50 dark:bg-gray-800 rounded-full px-4 py-3 focus-within:ring-2 focus-within:ring-blue-500 focus-within:ring-opacity-20">
             <Input
               type="text"
-              className="flex-1 bg-transparent border-0 outline-none text-sm focus-visible:ring-0"
+              className="flex-1 bg-transparent border-0 outline-none text-sm focus-visible:ring-0 text-gray-900 dark:text-gray-100"
               placeholder={t('chat.input_placeholder')}
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
@@ -130,7 +130,7 @@ export function ChatArea() {
               data-testid="input-chat-message"
             />
             <Button variant="ghost" size="sm" className="ml-3 p-0" data-testid="button-voice-input">
-              <Mic className="w-4 h-4 text-gray-500" />
+              <Mic className="w-4 h-4 text-gray-500 dark:text-gray-400" />
             </Button>
           </div>
           <Button 
@@ -141,7 +141,7 @@ export function ChatArea() {
             <Send className="w-4 h-4" />
           </Button>
         </form>
-        <div className="flex items-center justify-between mt-2 text-xs text-gray-500">
+        <div className="flex items-center justify-between mt-2 text-xs text-gray-500 dark:text-gray-400">
           <span data-testid="text-help">{t('chat.help_text')}</span>
           <span data-testid="text-chat-status">{isTyping ? t('chat.status_typing') : t('chat.status_ready')}</span>
         </div>

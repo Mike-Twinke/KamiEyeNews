@@ -19,7 +19,7 @@ export default function Browser() {
   };
 
   return (
-    <div className="h-screen flex flex-col overflow-hidden bg-white" data-testid="page-browser">
+    <div className="h-screen flex flex-col overflow-hidden bg-white dark:bg-gray-900" data-testid="page-browser">
       <BrowserHeader onNavigate={handleNavigate} onSearch={handleSearch} />
       
       {/* Main Content Area */}

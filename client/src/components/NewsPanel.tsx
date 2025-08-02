@@ -45,7 +45,7 @@ export function NewsPanel({ isVisible, onClose }: NewsPanelProps) {
   if (!isVisible) return null;
 
   return (
-    <div className="w-80 bg-gray-50 border-l border-gray-200 flex flex-col lg:flex hidden" data-testid="panel-news">
+    <div className="w-80 bg-gray-50 dark:bg-gray-800 border-l border-gray-200 dark:border-gray-700 flex flex-col lg:flex hidden" data-testid="panel-news">
       {/* Mobile Close Button */}
       <div className="lg:hidden flex justify-end p-2">
         <Button variant="ghost" size="sm" onClick={onClose} data-testid="button-close-news-panel">
@@ -54,13 +54,13 @@ export function NewsPanel({ isVisible, onClose }: NewsPanelProps) {
       </div>
 
       {/* Sidebar Header */}
-      <div className="p-4 border-b border-gray-200">
+      <div className="p-4 border-b border-gray-200 dark:border-gray-700">
         <div className="flex items-center justify-between">
-          <h2 className="font-semibold text-sm" data-testid="text-news-panel-title">
+          <h2 className="font-semibold text-sm text-gray-900 dark:text-gray-100" data-testid="text-news-panel-title">
             {t('news.recommended_title')}
           </h2>
           <Button variant="ghost" size="sm" className="p-0" data-testid="button-news-settings">
-            <Settings className="w-4 h-4 text-gray-500" />
+            <Settings className="w-4 h-4 text-gray-500 dark:text-gray-400" />
           </Button>
         </div>
         <div className="flex space-x-2 mt-3 overflow-x-auto">
@@ -147,7 +147,7 @@ export function NewsPanel({ isVisible, onClose }: NewsPanelProps) {
       </ScrollArea>
 
       {/* Sidebar Footer */}
-      <div className="p-4 border-t border-gray-200">
+      <div className="p-4 border-t border-gray-200 dark:border-gray-700">
         <Button 
           variant="outline" 
           size="sm" 
