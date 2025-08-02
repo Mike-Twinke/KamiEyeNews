@@ -5,6 +5,10 @@ import { NewsResponse, Language } from '@/types';
 export function useRecommendedNews(language: Language) {
   return useQuery<NewsResponse>({
     queryKey: ['/api/news/recommended', language],
+    queryFn: async () => {
+      const response = await apiRequest(`/api/news/recommended?language=${language}`);
+      return response as NewsResponse;
+    },
     staleTime: 5 * 60 * 1000, // 5 minutes
   });
 }
@@ -19,6 +23,10 @@ export function useTrendingNews(language: Language) {
 export function useCategoryNews(category: string, language: Language) {
   return useQuery<NewsResponse>({
     queryKey: ['/api/news/category', category, language],
+    queryFn: async () => {
+      const response = await apiRequest(`/api/news/category/${category}?language=${language}`);
+      return response as NewsResponse;
+    },
     enabled: !!category,
     staleTime: 5 * 60 * 1000, // 5 minutes
   });

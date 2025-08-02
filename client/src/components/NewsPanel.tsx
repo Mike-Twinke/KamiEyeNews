@@ -3,7 +3,7 @@ import { Settings, RefreshCw, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { useRecommendedNews, useRefreshNews } from '@/hooks/use-news';
+import { useRecommendedNews, useCategoryNews, useRefreshNews } from '@/hooks/use-news';
 import { NewsCard } from './NewsCard';
 import { CurrencyWidget } from './CurrencyWidget';
 
@@ -15,7 +15,18 @@ interface NewsPanelProps {
 export function NewsPanel({ isVisible, onClose }: NewsPanelProps) {
   const { language, t } = useLanguage();
   const [activeCategory, setActiveCategory] = useState('all');
-  const { data: newsData, isLoading } = useRecommendedNews(language);
+  
+  // Use appropriate hook based on active category
+  const { data: recommendedNews, isLoading: isLoadingRecommended } = useRecommendedNews(language);
+  const { data: categoryNews, isLoading: isLoadingCategory } = useCategoryNews(
+    activeCategory === 'all' ? '' : activeCategory, 
+    language
+  );
+  
+  // Determine which data to use
+  const newsData = activeCategory === 'all' ? recommendedNews : categoryNews;
+  const isLoading = activeCategory === 'all' ? isLoadingRecommended : isLoadingCategory;
+  
   const refreshMutation = useRefreshNews();
 
   const categories = [
@@ -88,9 +99,9 @@ export function NewsPanel({ isVisible, onClose }: NewsPanelProps) {
                 </div>
               ))}
             </div>
-          ) : newsData?.articles.length ? (
+          ) : newsData?.articles && newsData.articles.length > 0 ? (
             <div className="space-y-4">
-              {newsData.articles.map((article) => (
+              {newsData.articles.map((article: any) => (
                 <NewsCard key={article.id} article={article} variant="compact" />
               ))}
             </div>

@@ -45,17 +45,16 @@ export async function searchNews(options: NewsSearchOptions): Promise<NewsArticl
         sortBy: sortBy
       });
 
-      // Add language only for top-headlines
-      if (language === 'ru') {
-        // Russian news through top sources
-        params.set('sources', 'bbc-news,cnn,reuters');
-      } else {
-        params.set('language', language);
-      }
-
-      // Add category only for top-headlines
+      // Add category and language for top-headlines
       if (category) {
         params.set('category', category);
+      }
+      
+      // Set language or country for Russian content
+      if (language === 'ru') {
+        params.set('country', 'ru');
+      } else {
+        params.set('language', language);
       }
     }
 
