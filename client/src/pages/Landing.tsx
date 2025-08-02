@@ -1,6 +1,7 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { Eye, Brain, Globe, Zap, Shield, Users } from 'lucide-react';
 import { useLanguage } from '@/contexts/LanguageContext';
 
@@ -59,13 +60,16 @@ export default function Landing() {
               </p>
             </div>
           </div>
-          <Button
-            onClick={handleLogin}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2"
-            data-testid="button-login"
-          >
-            {language === 'ru' ? 'Войти' : 'Sign In'}
-          </Button>
+          <div className="flex items-center gap-2">
+            <ThemeToggle />
+            <Button
+              onClick={handleLogin}
+              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2"
+              data-testid="button-login"
+            >
+              {language === 'ru' ? 'Войти' : 'Sign In'}
+            </Button>
+          </div>
         </div>
       </header>
 

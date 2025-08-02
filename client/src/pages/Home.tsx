@@ -1,6 +1,7 @@
 import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { Eye, LogOut, Settings } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useLanguage } from '@/contexts/LanguageContext';
@@ -76,6 +77,7 @@ export default function Home() {
 
               {/* User Actions */}
               <div className="flex items-center gap-1">
+                <ThemeToggle />
                 <Button
                   variant="ghost"
                   size="sm"
