@@ -123,7 +123,7 @@ export async function searchNews(options: NewsSearchOptions): Promise<NewsArticl
 
 export async function getRecommendedNews(language: 'en' | 'ru' = 'en'): Promise<NewsArticle[]> {
   const categories = ['technology', 'business', 'science', 'sports', 'health'];
-  const articlesPerCategory = 2;
+  const articlesPerCategory = 3; // Get more articles to have variety
   
   try {
     const promises = categories.map(category =>
@@ -131,12 +131,16 @@ export async function getRecommendedNews(language: 'en' | 'ru' = 'en'): Promise<
         category,
         language,
         pageSize: articlesPerCategory,
-        sortBy: 'popularity'
+        sortBy: Math.random() > 0.5 ? 'publishedAt' : 'popularity' // Random sort for variety
       })
     );
 
     const results = await Promise.all(promises);
-    return results.flat().slice(0, 10); // Limit to 10 total articles
+    const allArticles = results.flat();
+    
+    // Shuffle articles and return 10 random ones
+    const shuffled = allArticles.sort(() => Math.random() - 0.5);
+    return shuffled.slice(0, 10);
   } catch (error) {
     console.error('Error fetching recommended news:', error);
     return [];

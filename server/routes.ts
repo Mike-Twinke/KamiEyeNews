@@ -172,12 +172,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const articles = await searchNews({
         category,
         language,
-        pageSize: limit
+        pageSize: 20, // Get more articles
+        sortBy: Math.random() > 0.5 ? 'publishedAt' : 'popularity' // Random sort for variety
       });
       
+      // Shuffle articles and return 10 random ones for variety
+      const shuffledArticles = articles.sort(() => Math.random() - 0.5).slice(0, 10);
+      
       const response: NewsResponse = {
-        articles,
-        totalResults: articles.length
+        articles: shuffledArticles,
+        totalResults: shuffledArticles.length
       };
       
       res.json(response);
