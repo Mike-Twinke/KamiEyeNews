@@ -3,6 +3,7 @@ import { ExternalLink, Clock } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { NewsArticle } from '@/types';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { SocialShare } from './SocialShare';
 
 interface NewsCardProps {
   article: NewsArticle;
@@ -77,7 +78,16 @@ export function NewsCard({ article, variant = 'default', onClick }: NewsCardProp
         </h3>
         <div className="flex items-center justify-between text-xs text-gray-500">
           <span data-testid="text-article-source">{article.source}</span>
-          <span data-testid="text-article-time">{formatTimeAgo(new Date(article.publishedAt))}</span>
+          <div className="flex items-center gap-1">
+            <span data-testid="text-article-time">{formatTimeAgo(new Date(article.publishedAt))}</span>
+            <SocialShare 
+              title={article.title}
+              url={article.url}
+              description={article.description}
+              size="sm"
+              variant="icon"
+            />
+          </div>
         </div>
       </article>
     );
@@ -109,7 +119,16 @@ export function NewsCard({ article, variant = 'default', onClick }: NewsCardProp
         )}
         <div className="flex items-center justify-between text-xs text-gray-500">
           <span data-testid="text-article-source">{article.source}</span>
-          <span data-testid="text-article-time">{formatTimeAgo(new Date(article.publishedAt))}</span>
+          <div className="flex items-center gap-2">
+            <span data-testid="text-article-time">{formatTimeAgo(new Date(article.publishedAt))}</span>
+            <SocialShare 
+              title={article.title}
+              url={article.url}
+              description={article.description}
+              size="sm"
+              variant="icon"
+            />
+          </div>
         </div>
       </div>
     );
@@ -145,16 +164,25 @@ export function NewsCard({ article, variant = 'default', onClick }: NewsCardProp
             <span data-testid="text-article-time">{formatTimeAgo(new Date(article.publishedAt))}</span>
           </div>
         </div>
-        <Button 
-          variant="outline" 
-          size="sm" 
-          className="w-full"
-          onClick={handleClick}
-          data-testid="button-read-article"
-        >
-          <ExternalLink className="w-3 h-3 mr-2" />
-          Read Article
-        </Button>
+        <div className="flex items-center justify-between gap-2">
+          <Button 
+            variant="outline" 
+            size="sm" 
+            className="flex-1"
+            onClick={handleClick}
+            data-testid="button-read-article"
+          >
+            <ExternalLink className="w-3 h-3 mr-2" />
+            {language === 'ru' ? 'Читать статью' : 'Read Article'}
+          </Button>
+          <SocialShare 
+            title={article.title}
+            url={article.url}
+            description={article.description}
+            size="sm"
+            variant="icon"
+          />
+        </div>
       </div>
     </article>
   );
