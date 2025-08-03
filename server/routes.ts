@@ -25,6 +25,39 @@ const newsRequestSchema = z.object({
   limit: z.number().default(10)
 });
 
+// Helper functions for user style analysis
+function analyzeQueryStyle(query: string): string {
+  const lowercaseQuery = query.toLowerCase();
+  
+  // Detect youth/casual style
+  if (/\b(привет|хай|yo|hey|wassup|че как|норм|кул|збс|имба|бро|чувак)\b/.test(lowercaseQuery)) {
+    return 'youth';
+  }
+  
+  // Detect formal style
+  if (/\b(здравствуйте|добро пожаловать|благодарю|позвольте|прошу|hello sir|good morning|thank you)\b/.test(lowercaseQuery)) {
+    return 'formal';
+  }
+  
+  // Detect professional style
+  if (/\b(анализ|отчет|данные|статистика|результаты|analysis|report|data|statistics)\b/.test(lowercaseQuery)) {
+    return 'professional';
+  }
+  
+  // Default to casual
+  return 'casual';
+}
+
+function getDefaultPersonality() {
+  return {
+    formality: 5,
+    friendliness: 7,
+    brevity: 6,
+    technicality: 5,
+    humor: 5
+  };
+}
+
 export async function registerRoutes(app: Express): Promise<Server> {
   // Setup Replit Auth
   await setupAuth(app);
@@ -45,6 +78,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/chat", async (req, res) => {
     try {
       const { message, language, sessionId } = chatRequestSchema.parse(req.body);
+      
+      // Get user profile if authenticated
+      let userProfile = null;
+      if ((req as any).user && (req as any).user.claims) {
+        const userId = (req as any).user.claims.sub;
+        userProfile = await storage.getUser(userId);
+        
+        // Update user's communication style based on current message
+        if (userProfile) {
+          const detectedStyle = analyzeQueryStyle(message);
+          const currentStyle = userProfile.communicationStyle;
+          
+          // Update style if it has changed or if it's the user's first interaction
+          if (!currentStyle || currentStyle !== detectedStyle) {
+            const personality = userProfile.personality || getDefaultPersonality();
+            await storage.updateUserCommunicationStyle(userId, detectedStyle, personality);
+            userProfile.communicationStyle = detectedStyle;
+          }
+        }
+      }
       
       // Use Groq API for analysis
       const analysis = await analyzeNewsQueryGroq(message, language);
@@ -121,8 +174,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const location = analysis.location || (language === 'ru' ? 'неизвестного места' : 'unknown location');
         responseMessage = await generateWeatherResponseGroq(message, location, language);
       } else {
-        // General chat response
-        responseMessage = await generateGeneralResponseGroq(message, language);
+        // General chat response with user profile
+        responseMessage = await generateGeneralResponseGroq(message, language, userProfile);
       }
       
       const response: ChatResponse = {

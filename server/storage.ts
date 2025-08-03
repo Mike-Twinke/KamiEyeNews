@@ -13,6 +13,7 @@ export interface IStorage {
   getUserByUsername(username: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   upsertUser(user: UpsertUser): Promise<User>;
+  updateUserCommunicationStyle(userId: string, style: string, personality: any): Promise<User | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -27,7 +28,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    const [user] = await db.insert(users).values(insertUser).returning();
+    const [user] = await db.insert(users).values(insertUser as any).returning();
     return user;
   }
 
@@ -42,6 +43,20 @@ export class DatabaseStorage implements IStorage {
           updatedAt: new Date(),
         },
       })
+      .returning();
+    return user;
+  }
+
+  async updateUserCommunicationStyle(userId: string, style: string, personality: any): Promise<User | undefined> {
+    const [user] = await db
+      .update(users)
+      .set({
+        communicationStyle: style,
+        personality: personality,
+        lastInteraction: new Date(),
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, userId))
       .returning();
     return user;
   }

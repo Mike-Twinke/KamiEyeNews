@@ -10,11 +10,12 @@ Preferred communication style: Simple, everyday language.
 
 ## Recent Changes (August 3, 2025)
 
+- **ADAPTIVE AI PERSONALITY**: Replaced wise mentor with intelligent adaptive system that remembers user communication style
+- **User Style Memory**: AI analyzes and saves each user's communication style (formal, casual, youth, professional) in database
+- **Perfect Style Matching**: Responds exactly as user communicates - if you say "привет" it says "привет", if "здравствуйте" it says "здравствуйте"
+- **Persistent Learning**: System remembers logged-in users and their preferred communication style across sessions
+- **Communication Analysis**: Real-time detection of formality level, slang usage, and conversation tone
 - **PROJECT EVALUATION COMPLETED**: Comprehensive testing and documentation update finished
-- **WISE AI PERSONALITY**: Transformed AI responses to embody wisdom of ancient philosophers, samurai, buddhists, shamans, and stoics
-- **Philosophical Response Styles**: AI now responds as a wise mentor with different personas (sage, warrior, monk, shaman, philosopher)
-- **Adaptive Wisdom**: Matches user communication style while adding profound insights and life lessons
-- **Deep Reflection**: Every response includes philosophical depth and ends with contemplative questions
 - **Language Switcher Enhancement**: Added elegant language switcher component to landing page and main header
 - **UI Refinements**: Repositioned language switcher between theme toggle and settings for better UX
 - **Complete Dark Mode**: Fully resolved all theme consistency issues across MessageCard and news components
@@ -69,7 +70,7 @@ Core architectural patterns:
 Uses Drizzle ORM with PostgreSQL for type-safe database operations. The schema supports user management, chat message history, and news article storage with multilingual support.
 
 Database schema includes:
-- **Users Table**: Replit Auth user management with profiles (id, email, firstName, lastName, profileImageUrl)
+- **Users Table**: Enhanced Replit Auth with communication style tracking (id, email, firstName, lastName, profileImageUrl, communicationStyle, personality, preferredLanguage)
 - **Sessions Table**: Secure session storage for authentication persistence
 - **Chat Messages Table**: Conversation history with role-based messages and metadata
 - **News Articles Table**: Cached news articles with multilingual content and categorization
@@ -78,13 +79,14 @@ Database schema includes:
 - **Article Recommendations Table**: AI-generated article suggestions with scoring
 
 ### AI Integration
-Integrates Groq API with llama-3.3-70b-versatile model for ultra-fast natural language processing and intelligent news query analysis. The AI service has been transformed into a wise mentor embodying ancient philosophical wisdom.
+Integrates Groq API with llama-3.3-70b-versatile model for ultra-fast natural language processing and intelligent news query analysis. The AI service features adaptive personality that learns and mirrors user communication styles.
 
 AI capabilities:
-- **Wise Mentor Personality**: Responds as combination of ancient philosophers, Buddhist monks, samurai warriors, shamans, and stoics
-- **Philosophical Response Styles**: Sage (ancient wisdom), Samurai (honor/discipline), Buddhist (mindfulness), Shaman (nature connection), Philosopher (deep reflection), Stoic (inner strength)
-- **Adaptive Wisdom**: Matches user communication style while adding philosophical depth and life lessons
-- **Deep Reflection**: Every response includes contemplative questions for user self-reflection
+- **Adaptive AI Personality**: Intelligent system that analyzes and matches user communication style perfectly
+- **User Style Memory**: Remembers each logged-in user's preferred communication style across sessions
+- **Communication Styles**: Detects and adapts to formal, casual, youth, and professional communication patterns
+- **Perfect Mirroring**: Responds exactly as user communicates - casual to casual, formal to formal, slang to slang
+- **Persistent Learning**: Saves communication preferences to database for consistent experience
 - **Query Analysis**: Determines user intent (news search, currency check, weather check, general chat, discussion) with high accuracy
 - **Keyword Extraction**: Identifies relevant search terms and categories using advanced LLM
 - **Response Generation**: Creates contextual responses based on found articles with philosophical insights

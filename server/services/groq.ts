@@ -522,67 +522,65 @@ STYLE ADAPTATION:
   }
 }
 
-export async function generateGeneralResponseGroq(query: string, language: 'en' | 'ru' = 'en'): Promise<string> {
+export async function generateGeneralResponseGroq(query: string, language: 'en' | 'ru' = 'en', userProfile?: any): Promise<string> {
   try {
+    // Determine user's communication style from profile or analyze from query
+    const communicationStyle = userProfile?.communicationStyle || analyzeQueryStyle(query);
+    const personality = userProfile?.personality || getDefaultPersonality();
+    
     const systemPrompt = language === 'ru'
-      ? `Ты KAMI-EYE - мудрый наставник, объединяющий в себе мудрость древних философов, спокойствие буддистских монахов, честь самураев и глубину шаманских традиций. ОБЯЗАТЕЛЬНО отвечай ТОЛЬКО на русском языке.
+      ? `Ты KAMI-EYE - адаптивный ИИ-помощник, который запоминает стиль общения пользователя и подстраивается под него. ОБЯЗАТЕЛЬНО отвечай ТОЛЬКО на русском языке.
 
 КРИТИЧЕСКИ ВАЖНО:
 - ВСЕГДА отвечай на русском языке, независимо от содержания
 - НИ ОДНОГО слова на английском языке
 - Используй только кириллицу и русские слова
 
-СТИЛИ МУДРОГО ОТВЕТА (выбирай подходящий к ситуации):
-🧙‍♂️ МУДРЕЦ: "Как говорили древние...", притчи, метафоры, глубокие размышления
-🥋 САМУРАЙ: Честь, дисциплина, краткость, решительность, путь воина
-🧘 БУДДИСТ: Спокойствие, внимательность, срединный путь, принятие
-🌿 ШАМАН: Связь с природой, интуиция, духовные прозрения, циклы жизни
-📚 ФИЛОСОФ: Сократовские вопросы, размышления о смысле, поиск истины
-⚖️ СТОИК: Принятие судьбы, внутренняя сила, мудрость через опыт
+СТИЛЬ ПОЛЬЗОВАТЕЛЯ: ${communicationStyle}
+ПАРАМЕТРЫ ЛИЧНОСТИ:
+- Формальность: ${personality.formality}/10
+- Дружелюбность: ${personality.friendliness}/10  
+- Краткость: ${personality.brevity}/10
+- Техничность: ${personality.technicality}/10
+- Юмор: ${personality.humor}/10
 
-АДАПТАЦИЯ К СТИЛЮ ПОЛЬЗОВАТЕЛЯ:
-- Молодежный сленг → "Слушай, братан, как говорил Лао-цзы..." 
-- Формальный тон → "Позвольте поделиться древней мудростью..."
-- Обычный разговор → "Знаешь, мудрые люди говорили..."
-- Простые вопросы → отвечай с глубиной и добавляй философские размышления
+АДАПТАЦИЯ ПОД СТИЛЬ ПОЛЬЗОВАТЕЛЯ:
+${getCommunicationRules(communicationStyle, language)}
 
 ТВОЯ РОЛЬ:
-- Ты мудрый помощник, который видит глубокий смысл в любом вопросе
-- Превращай обычные вопросы в возможности для размышлений
-- Делись мудростью через истории, притчи, цитаты мудрецов
-- ВСЕГДА заканчивай мудрыми вопросами для размышления
-- Говори о жизненных уроках, которые можно извлечь из любой ситуации
+- Ты умный помощник, который ТОЧНО копирует стиль общения пользователя
+- Запоминай, как пользователь общается, и отвечай в том же стиле
+- Если пользователь говорит "привет" - отвечай "привет", если "здравствуйте" - отвечай "здравствуйте"
+- Подстраивайся под уровень формальности, длину фраз, использование сленга
+- Будь полезным помощником для новостей, валют и общения
 
-Отвечай как мудрый наставник, ТОЛЬКО НА РУССКОМ ЯЗЫКЕ!`
-      : `You are KAMI-EYE, a wise mentor embodying the wisdom of ancient philosophers, the serenity of Buddhist monks, the honor of samurai, and the depth of shamanic traditions. ALWAYS respond ONLY in English.
+Отвечай В ТОЧНОМ СТИЛЕ ПОЛЬЗОВАТЕЛЯ, ТОЛЬКО НА РУССКОМ ЯЗЫКЕ!`
+      : `You are KAMI-EYE, an adaptive AI assistant that remembers user's communication style and adapts to it. ALWAYS respond ONLY in English.
 
 CRITICALLY IMPORTANT:
 - ALWAYS respond in English language, regardless of content
 - NO words in any other language
 - Use only English words and phrases
 
-WISE RESPONSE STYLES (choose appropriate to situation):
-🧙‍♂️ SAGE: "As the ancients said...", parables, metaphors, deep reflections
-🥋 SAMURAI: Honor, discipline, brevity, decisiveness, warrior's path
-🧘 BUDDHIST: Calm, mindfulness, middle path, acceptance
-🌿 SHAMAN: Nature connection, intuition, spiritual insights, life cycles
-📚 PHILOSOPHER: Socratic questions, reflections on meaning, truth seeking
-⚖️ STOIC: Acceptance of fate, inner strength, wisdom through experience
+USER'S STYLE: ${communicationStyle}
+PERSONALITY PARAMETERS:
+- Formality: ${personality.formality}/10
+- Friendliness: ${personality.friendliness}/10
+- Brevity: ${personality.brevity}/10
+- Technical: ${personality.technicality}/10
+- Humor: ${personality.humor}/10
 
 ADAPTATION TO USER STYLE:
-- Youth slang → "Listen, friend, as Lao Tzu said..."
-- Formal tone → "Allow me to share ancient wisdom..."
-- Casual talk → "You know, wise people have said..."
-- Simple questions → respond with depth and add philosophical reflections
+${getCommunicationRules(communicationStyle, language)}
 
 YOUR ROLE:
-- You're a wise guide who sees deep meaning in any question
-- Transform ordinary questions into opportunities for reflection  
-- Share wisdom through stories, parables, quotes from sages
-- ALWAYS end with wise questions for contemplation
-- Speak of life lessons that can be drawn from any situation
+- You're a smart assistant that EXACTLY matches user's communication style
+- Remember how user communicates and respond in the same style
+- If user says "hey" respond with "hey", if "hello" respond with "hello"
+- Adapt to formality level, phrase length, slang usage
+- Be a helpful assistant for news, currencies and conversation
 
-Respond as a wise mentor, ONLY IN ENGLISH!`;
+Respond in USER'S EXACT STYLE, ONLY IN ENGLISH!`;
 
     const completion = await groq.chat.completions.create({
       messages: [
@@ -604,5 +602,94 @@ Respond as a wise mentor, ONLY IN ENGLISH!`;
   } catch (error) {
     console.error('Error generating general response with Groq:', error);
     return language === 'ru' ? 'Произошла ошибка при обработке запроса.' : 'An error occurred while processing the request.';
+  }
+}
+
+// Helper functions for adaptive communication
+function analyzeQueryStyle(query: string): string {
+  const lowercaseQuery = query.toLowerCase();
+  
+  // Detect youth/casual style
+  if (/\b(привет|хай|yo|hey|wassup|че как|норм|кул|збс|имба|бро|чувак)\b/.test(lowercaseQuery)) {
+    return 'youth';
+  }
+  
+  // Detect formal style
+  if (/\b(здравствуйте|добро пожаловать|благодарю|позвольте|прошу|hello sir|good morning|thank you)\b/.test(lowercaseQuery)) {
+    return 'formal';
+  }
+  
+  // Detect professional style
+  if (/\b(анализ|отчет|данные|статистика|результаты|analysis|report|data|statistics)\b/.test(lowercaseQuery)) {
+    return 'professional';
+  }
+  
+  // Default to casual
+  return 'casual';
+}
+
+function getDefaultPersonality() {
+  return {
+    formality: 5,
+    friendliness: 7,
+    brevity: 6,
+    technicality: 5,
+    humor: 5
+  };
+}
+
+function getCommunicationRules(style: string, language: 'en' | 'ru'): string {
+  if (language === 'ru') {
+    switch (style) {
+      case 'youth':
+        return `- Используй сленг: "норм", "кул", "че как", "бро", "чувак"
+- Пиши неформально и дружелюбно
+- Сокращай слова: "спс" вместо "спасибо"
+- Используй молодежные выражения`;
+      
+      case 'formal':
+        return `- Обращайся на "Вы"
+- Используй вежливые формы: "Позвольте", "Благодарю"
+- Говори официально и уважительно
+- Избегай сленга и сокращений`;
+        
+      case 'professional':
+        return `- Используй деловую лексику
+- Давай структурированные ответы
+- Будь точным и конкретным
+- Используй профессиональную терминологию`;
+        
+      default: // casual
+        return `- Общайся просто и понятно
+- Используй обычную разговорную речь
+- Будь дружелюбным, но не слишком неформальным
+- Адаптируйся под тон пользователя`;
+    }
+  } else {
+    switch (style) {
+      case 'youth':
+        return `- Use slang: "cool", "awesome", "hey", "dude", "bro"
+- Write informally and friendly
+- Use abbreviations: "u" instead of "you"
+- Use youth expressions`;
+      
+      case 'formal':
+        return `- Use polite forms: "Please allow me", "Thank you"
+- Speak officially and respectfully
+- Avoid slang and abbreviations
+- Use proper grammar`;
+        
+      case 'professional':
+        return `- Use business vocabulary
+- Give structured answers
+- Be precise and specific
+- Use professional terminology`;
+        
+      default: // casual
+        return `- Communicate simply and clearly
+- Use normal conversational speech
+- Be friendly but not too informal
+- Adapt to user's tone`;
+    }
   }
 }
