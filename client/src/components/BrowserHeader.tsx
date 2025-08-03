@@ -82,24 +82,6 @@ export function BrowserHeader({ onNavigate, onSearch }: BrowserHeaderProps) {
 
         {/* User Profile & Settings */}
         <div className="flex items-center space-x-2">
-          {/* Language Switcher */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="ghost" size="sm" className="flex items-center space-x-1 px-3 py-1" data-testid="button-language">
-                <span className="text-sm font-medium">{language.toUpperCase()}</span>
-                <ChevronDown className="w-3 h-3 text-gray-500" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-32">
-              <DropdownMenuItem onClick={() => setLanguage('en')} data-testid="option-language-en">
-                <span className="font-medium">English</span>
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setLanguage('ru')} data-testid="option-language-ru">
-                <span className="font-medium">Русский</span>
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-
           <Button variant="ghost" size="sm" className="p-2 rounded-full" data-testid="button-profile">
             <User className="w-5 h-5 text-gray-500" />
           </Button>
