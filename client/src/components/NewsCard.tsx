@@ -60,7 +60,7 @@ export function NewsCard({ article, variant = 'default', onClick }: NewsCardProp
   if (variant === 'compact') {
     return (
       <article 
-        className="bg-white rounded-lg p-4 border border-gray-200 hover:shadow-sm transition-shadow cursor-pointer"
+        className="bg-white dark:bg-gray-800 rounded-lg p-4 border border-gray-200 dark:border-gray-700 hover:shadow-sm transition-shadow cursor-pointer"
         onClick={handleClick}
         data-testid={`news-card-compact-${article.id}`}
       >
@@ -73,11 +73,11 @@ export function NewsCard({ article, variant = 'default', onClick }: NewsCardProp
             target.src = 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200';
           }}
         />
-        <h3 className="font-medium text-sm mb-2 line-clamp-2" data-testid="text-article-title">
+        <h3 className="font-semibold text-sm mb-2 line-clamp-2 text-gray-900 dark:text-gray-100" data-testid="text-article-title">
           {article.title}
         </h3>
-        <div className="flex items-center justify-between text-xs text-gray-500">
-          <span data-testid="text-article-source">{article.source}</span>
+        <div className="flex items-center justify-between text-xs text-gray-700 dark:text-gray-300">
+          <span className="font-medium" data-testid="text-article-source">{article.source}</span>
           <div className="flex items-center gap-1">
             <span data-testid="text-article-time">{formatTimeAgo(new Date(article.publishedAt))}</span>
             <SocialShare 
@@ -96,7 +96,7 @@ export function NewsCard({ article, variant = 'default', onClick }: NewsCardProp
   if (variant === 'inline') {
     return (
       <div 
-        className="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer"
+        className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg p-4 hover:shadow-md transition-shadow cursor-pointer"
         onClick={handleClick}
         data-testid={`news-card-inline-${article.id}`}
       >
@@ -109,16 +109,16 @@ export function NewsCard({ article, variant = 'default', onClick }: NewsCardProp
             target.src = 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?ixlib=rb-4.0.3&auto=format&fit=crop&w=400&h=200';
           }}
         />
-        <h3 className="font-semibold text-sm mb-2" data-testid="text-article-title">
+        <h3 className="font-semibold text-sm mb-2 text-gray-900 dark:text-gray-100" data-testid="text-article-title">
           {article.title}
         </h3>
         {article.description && (
-          <p className="text-xs text-gray-600 mb-2 line-clamp-2" data-testid="text-article-description">
+          <p className="text-xs text-gray-700 dark:text-gray-300 mb-2 line-clamp-2" data-testid="text-article-description">
             {article.description}
           </p>
         )}
-        <div className="flex items-center justify-between text-xs text-gray-500">
-          <span data-testid="text-article-source">{article.source}</span>
+        <div className="flex items-center justify-between text-xs text-gray-700 dark:text-gray-300">
+          <span className="font-medium" data-testid="text-article-source">{article.source}</span>
           <div className="flex items-center gap-2">
             <span data-testid="text-article-time">{formatTimeAgo(new Date(article.publishedAt))}</span>
             <SocialShare 
@@ -136,7 +136,7 @@ export function NewsCard({ article, variant = 'default', onClick }: NewsCardProp
 
   return (
     <article 
-      className="bg-white rounded-lg border border-gray-200 overflow-hidden hover:shadow-lg transition-shadow"
+      className="bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 overflow-hidden hover:shadow-lg transition-shadow"
       data-testid={`news-card-${article.id}`}
     >
       <img 
@@ -149,16 +149,16 @@ export function NewsCard({ article, variant = 'default', onClick }: NewsCardProp
         }}
       />
       <div className="p-4">
-        <h3 className="font-bold text-lg mb-2" data-testid="text-article-title">
+        <h3 className="font-bold text-lg mb-2 text-gray-900 dark:text-gray-100" data-testid="text-article-title">
           {article.title}
         </h3>
         {article.description && (
-          <p className="text-gray-600 text-sm mb-3 line-clamp-3" data-testid="text-article-description">
+          <p className="text-gray-700 dark:text-gray-300 text-sm mb-3 line-clamp-3" data-testid="text-article-description">
             {article.description}
           </p>
         )}
-        <div className="flex items-center justify-between text-sm text-gray-500 mb-3">
-          <span data-testid="text-article-source">{article.source}</span>
+        <div className="flex items-center justify-between text-sm text-gray-700 dark:text-gray-300 mb-3">
+          <span className="font-medium" data-testid="text-article-source">{article.source}</span>
           <div className="flex items-center space-x-1">
             <Clock className="w-3 h-3" />
             <span data-testid="text-article-time">{formatTimeAgo(new Date(article.publishedAt))}</span>
