@@ -8,14 +8,16 @@ KAMI-EYE is an AI-powered news assistant application that mimics a browser inter
 
 Preferred communication style: Simple, everyday language.
 
-## Recent Changes (August 2, 2025)
+## Recent Changes (August 3, 2025)
 
-- **COMPLETE DARK MODE IMPLEMENTATION**: Fully implemented comprehensive dark theme across all interface components
-- **Theme System**: Added React context for global theme management with light/dark/system modes and localStorage persistence
-- **UI Component Theming**: All components now properly support dark mode including Browser, BrowserHeader, ChatArea, NewsPanel, MessageCard
-- **Improved Readability**: Fixed text contrast and button visibility in both light and dark themes
-- **Localized Date/Time**: Time and date formats now respect language settings (Russian vs English formatting)
-- **Enhanced UX**: Minimalist theme toggle with system detection and seamless switching
+- **WISE AI PERSONALITY**: Transformed AI responses to embody wisdom of ancient philosophers, samurai, buddhists, shamans, and stoics
+- **Philosophical Response Styles**: AI now responds as a wise mentor with different personas (sage, warrior, monk, shaman, philosopher)
+- **Adaptive Wisdom**: Matches user communication style while adding profound insights and life lessons
+- **Deep Reflection**: Every response includes philosophical depth and ends with contemplative questions
+- **Language Switcher Enhancement**: Added elegant language switcher component to landing page and main header
+- **UI Refinements**: Repositioned language switcher between theme toggle and settings for better UX
+- **Complete Dark Mode**: Fully resolved all theme consistency issues across MessageCard and news components
+- **Russian Localization**: Perfect date/time formatting adaptation for Russian interface
 - **AUTHENTICATION SYSTEM DEPLOYED**: Implemented complete Replit Auth integration with personal accounts
 - **User Management**: Added login/logout functionality with personal profile management and session storage
 - **Database Schema Migration**: Successfully migrated PostgreSQL schema for Replit Auth compatibility
